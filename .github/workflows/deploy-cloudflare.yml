@@ -1,0 +1,39 @@
+name: Deploy DayForge to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dayforge-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Stage website files
+        run: |
+          mkdir -p dist
+          cp index.html ./*.css ./*.js dist/
+          cp -R assets dist/
+          test -f dist/index.html
+          cat > wrangler.ci.json <<'JSON'
+          {
+            "name": "dayforge-fitness",
+            "compatibility_date": "2026-12-07",
+            "assets": { "directory": "./dist" }
+          }
+          JSON
+      - name: Deploy to the existing Worker
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.ci.json
