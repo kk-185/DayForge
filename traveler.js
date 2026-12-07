@@ -108,6 +108,7 @@ function renderTraveler() {
   } else {
     const days = new Set(state.records.map(record => record.date)).size;
     el("traveler-days").textContent = "旅人 Lv."+forgeLevel("traveler")+" · 累计训练 "+days+" 天";
+    el("traveler-damage").textContent = "每次出战 "+adventurePower().total+" 点伤害";
     renderWardrobe(equipped);
     el("fitting-status").textContent = fittingItem ? "正在试穿"+goodsById.get(fittingItem).name : "";
   }
@@ -152,6 +153,11 @@ el("traveler-form").onsubmit = async e => {
     return draft.creating ? "旅人已创建" : "旅人已更新";
   });
   if (saved && view === "traveler" && travelerDraft === draft) {
+    if(draft.creating && returnToAdventure){
+      openView("adventure");
+      el("adventure-heading").focus({preventScroll:true});
+      return;
+    }
     resetTravelerDraft();
     renderTraveler();
     el("edit-look").focus({preventScroll:true});

@@ -17,7 +17,7 @@ main > section.journal-page {max-width:1080px; margin:0 auto 30px}
 #home-plan-summary {font-size:15px; max-width:35ch; overflow-wrap:anywhere}
 .home-actions {display:flex; flex-wrap:wrap; gap:12px; margin-top:22px}
 .home-actions button {min-height:46px; padding-inline:20px}
-#home-log {background:#332b20c9; color:#fff5db; border:1px solid #c7ad78}
+#home-log,#home-start:not(.primary) {background:#332b20c9; color:#fff5db; border:1px solid #c7ad78}
 .home-grid,.calendar-layout,.forge-layout {display:grid; grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr); gap:18px; margin-top:18px}
 .journal-row,.month-controls,.home-entry,.forge-cost {display:flex; align-items:center; gap:10px}
 .journal-row {justify-content:space-between}
@@ -35,8 +35,11 @@ main > section.journal-page {max-width:1080px; margin:0 auto 30px}
 .home-entry h2 {font-size:19px}
 .home-entry p {font-size:14px; color:var(--muted)}
 .home-entry button {margin-left:auto; min-width:44px; min-height:44px; font-size:19px; border-radius:50%}
-.home-entry img,.entry-mark {width:54px; height:54px; object-fit:contain; border-radius:12px; flex:none}
-.entry-mark {display:grid; place-items:center; color:#957332; background:#f2e6bf; font:42px/1 Georgia,serif}
+.entry-icon {width:54px; height:54px; object-fit:contain; border-radius:12px; flex:none}
+.illustrated-entry {padding:5px}
+.sign-icon {background:#f5ecd0}
+.task-icon {background:#e9eee3}
+.dungeon-icon {background:#eeeadd}
 .sign-entry {background:#fbf8ed}
 .calendar-layout {align-items:start}
 .month-controls {gap:6px}
@@ -68,16 +71,16 @@ main > section.journal-page {max-width:1080px; margin:0 auto 30px}
 #forge-action {min-height:46px; width:100%}
 .upgrade-entry {margin-top:14px; min-height:44px; margin-right:12px}
 #log-mode {margin-top:14px; color:var(--green); font-size:14px}
-.activity-mark {background:#e5ebdf;color:#4a644b}
-.stamp-art {display:block;width:88px;height:88px;object-fit:contain;mix-blend-mode:multiply;margin-bottom:10px;border-radius:50%}
+.stamp-art {display:block;width:88px;height:88px;object-fit:contain;margin-bottom:10px}
 .day-detail small {display:block}
 #welcome-calendar {width:min(830px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 28px);padding:clamp(14px,3vw,26px);background:#faf8f0}
 #welcome-calendar::backdrop {background:#232a20a3}
-.welcome-cover {position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:108px;padding:16px 20px;border-radius:10px;background:linear-gradient(112deg,#f3eddc 48%,#edcf81 100%);border:1px solid #e1d6b5}
+.welcome-cover {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:108px;padding:10px 20px;border-radius:10px;background:linear-gradient(112deg,#f8f2e2 54%,#e9d198 100%);border:1px solid #e1d6b5}
 .welcome-cover h2 {font-size:clamp(24px,3vw,31px);color:var(--forest)}
 .welcome-cover p {margin-top:2px;font-size:14px;color:#655329}
-.welcome-cover img {position:absolute;right:56px;top:4%;height:93%;width:112px;object-fit:contain;mix-blend-mode:multiply;transform:rotate(-9deg);z-index:-1}
-#close-welcome {position:absolute;top:7px;right:7px;width:44px;height:44px;padding:0;font-size:22px;border-color:transparent;background:#fff9e9bd}
+.welcome-cover img {flex:none;width:88px;height:88px;object-fit:contain}
+.welcome-footer {display:flex;justify-content:flex-end;margin-top:14px}
+#close-welcome {min-width:124px;min-height:44px;font-weight:650}
 #welcome-calendar .calendar-layout {grid-template-columns:minmax(0,1.65fr) minmax(205px,1fr);gap:12px;margin-top:12px}
 #welcome-calendar .calendar-sheet {padding:14px}
 #welcome-calendar .calendar-day {min-height:44px}
@@ -136,15 +139,16 @@ main > section.journal-page {max-width:1080px; margin:0 auto 30px}
   .header-inner .brand {font-size:0;gap:0}
   .header-inner nav {flex:1;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr)) auto;gap:2px}
   .header-inner nav button {padding-inline:5px;white-space:nowrap;font-size:13px}
-  .welcome-cover {min-height:82px;padding:12px}
+  .welcome-cover {min-height:82px;padding:8px 12px}
   .welcome-cover p {font-size:12px}
-  .welcome-cover img {right:38px;width:76px;top:6%;height:92%}
-  #close-welcome {background:transparent;top:0;right:0}
+  .welcome-cover img {width:64px;height:64px}
+  .welcome-footer > button {width:100%}
   #welcome-calendar {padding:12px}
 }
 @media(max-height:620px) and (max-width:650px) {
   #welcome-calendar {padding:9px}
   .welcome-cover {min-height:62px}
+  .welcome-cover img {width:50px;height:50px}
   #welcome-calendar .calendar-day {min-height:40px}
   #welcome-calendar .calendar-sheet {padding:9px}
   #welcome-calendar .calendar-layout {gap:8px;margin-top:8px}

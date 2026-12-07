@@ -100,10 +100,13 @@ function routeFromHash() {
     return state.records.some(record=>record.id===activeRecord) ? "result" : "history";
   }
   if(name==="daily") taskDate=value && state.records.some(record=>record.date===value) ? value : localDate(new Date());
-  return ["home","plan","shop","draw","history","traveler","calendar","forge","daily"].includes(name) ? name : "home";
+  return ["home","plan","shop","draw","history","traveler","calendar","forge","daily","adventure"].includes(name) ? name : "home";
 }
 function openView(name, writeRoute=true) {
-  if(view==="traveler" && name!==view)resetTravelerDraft();
+  if(view==="traveler" && name!==view){
+    resetTravelerDraft();
+    returnToAdventure=false;
+  }
   if(name!=="plan")el("log-mode").hidden=true;
   const path=name==="result" ? "result/"+activeRecord : name==="daily" ? "daily/"+taskDate : name;
   if(writeRoute && location.hash!=="#"+path){
@@ -135,6 +138,11 @@ function showPanel(name) {
   document.querySelectorAll(".mobile-switch button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.panel===name));
 }
 document.querySelectorAll(".mobile-switch button").forEach(b=>b.onclick=()=>showPanel(b.dataset.panel));
+el("session-start").onclick=()=>{
+  showPanel("session");
+  el("session-heading").focus({preventScroll:true});
+  el("session-heading").scrollIntoView({block:"center"});
+};
 function renderWeek() {
   const selected=new Date(date()+"T12:00:00");
   const first=new Date(selected);
@@ -222,8 +230,14 @@ function renderPlan() {
   const list=el("list");list.replaceChildren();
   const budget=dailyBudget(), eligible=bonusIds(budget);
   const used=budget.bonuses, number=plan().length, done=plan().filter(x=>x.done).length;
+  el("session-start").hidden=!number;
+  el("session-start").textContent=date()>currentDay() ? "查看训练安排" : !el("log-mode").hidden || date()<currentDay() ? "填写训练记录" : done ? "继续记录训练" : "开始训练";
+  const postTraining=!el("log-mode").hidden;
+  el("session-hint").hidden=!number || date()>currentDay();
+  el("session-hint").textContent=postTraining ? "填写实际训练数据，确认后保存。" : "每练完一个动作，勾选它前面的方框。";
+  el("save").textContent=date()>currentDay() ? "训练当天可结算" : !postTraining && done && date()===currentDay() ? "结束训练，查看结算" : "保存训练记录";
   el("selected-count").textContent=number;
-  el("hero-status").textContent=number?"已完成 "+done+" / "+number+" 项":"";
+  el("hero-status").textContent=number ? postTraining ? "已选 "+number+" 项 · 待保存" : "已完成 "+done+" / "+number+" 项" : "";
   el("quota").textContent="每日前四项奖励 · "+(used+eligible.length)+" / 4"+(used?"（已结算 "+used+"）":"");
   el("slots").replaceChildren(...Array.from({length:4},(_,i)=>node("i","",i<used?"used":i<used+eligible.length?"filled":"")));
   el("base-quota").textContent=date()<currentDay() ? "历史补记只保存训练数据。" : "基础分每个动作每天 +5，最多 6 项 · 已结算 "+Math.min(baseSlots,budget.basePaid/basePoints)+"/6";
@@ -276,7 +290,7 @@ function renderPlan() {
     list.append(row);
   }
   el("partial-note").hidden=!plan().some(x=>x.sets?.length && !x.done);
-  el("save").disabled=!plan().some(x=>x.done || x.sets?.length);
+  el("save").disabled=date()>currentDay() || !plan().some(x=>x.done || x.sets?.length);
   el("duration-label").hidden=!plan().length;
   if(document.activeElement!==el("elapsed"))el("elapsed").value=state.durations?.[date()]??"";
 }
@@ -300,7 +314,16 @@ function recordResult(){
     line.append(info,node("b",points?"+"+points+" 分":"已记录"));dest.append(line);
   }
   el("total").textContent=(r.total===0?"训练进度已存档":(r.claimed?"已到账 ":"待领取 ")+r.total+" 积分")+" · "+r.date;
+  el("claim").textContent="领取 "+r.total+" 积分";
   el("claim").hidden=r.claimed;el("visit").hidden=!r.claimed;
+  const balance=el("result-balance");
+  balance.hidden=!Number.isFinite(r.balanceBeforeClaim);
+  balance.textContent=balance.hidden ? "" : "领取时余额 "+r.balanceBeforeClaim+" → "+(r.balanceBeforeClaim+r.total)+" 积分";
+  const daily=el("daily-link");
+  const dailyRewardReady=r.claimed && rewardRecords(r.date).length>0 && !state.dailyClaims?.[r.date];
+  daily.textContent=dailyRewardReady ? "去领首次训练奖励 · 10 积分" : "查看每日任务";
+  daily.classList.toggle("primary",dailyRewardReady);
+  renderAdventureReceipt(r);
   renderResultTraveler();
 }
 function renderHistory() {
@@ -314,9 +337,9 @@ function renderHistory() {
   for(const r of rows){const line=node("div","","line"), b=node("button",r.claimed?"查看结算":"领取奖励");b.onclick=()=>{activeRecord=r.id;openView("result")};line.append(document.createTextNode(r.date+" · "+r.items.map(i=>find(i.id).name).join("、")+"　"),b);list.append(line);}
 }
 function render(){
-  for(const id of ["home","plan","history","result","shop","daily","traveler","calendar","forge"])el(id).hidden=id!==view;
+  for(const id of ["home","plan","history","result","shop","daily","traveler","calendar","forge","adventure"])el(id).hidden=id!==view;
   el("draw-page").hidden=view!=="draw";
-  const navParent={draw:"shop",calendar:"home",daily:"home",forge:"traveler"};
+  const navParent={draw:"shop",calendar:"home",daily:"home",forge:"traveler",adventure:"traveler"};
   document.querySelectorAll("nav button").forEach(b=>{if(b.dataset.view===(navParent[view]||view))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   if(view==="home")renderHome();
   if(view==="calendar" || el("welcome-calendar").open)renderCalendar();
@@ -328,6 +351,7 @@ function render(){
   if(view==="shop")renderShop();
   if(view==="draw")renderDraw();
   if(view==="traveler")renderTraveler();
+  if(view==="adventure")renderAdventure();
 }
 el("save").onclick=async()=>{
   let recordId;
@@ -350,12 +374,32 @@ el("save").onclick=async()=>{
     const r={id:crypto.randomUUID(),date:date(),minutes:state.durations?.[date()]??"",planned:plan().length,items,total,rewardEligible,claimed:total===0};
     if(state.durations)delete state.durations[date()];
     state.records.push(r);state.plans[date()]=plan().filter(x=>!chosen.includes(x));
+    applyAdventureTraining(r);
     recordId=r.id;
   });
   if(saved && recordId){activeRecord=recordId;openView("result");}
 };
-el("claim").onclick=()=>change(()=>{const r=state.records.find(x=>x.id===activeRecord);if(!r||r.claimed)return;r.claimed=true;state.balance+=r.total;return "奖励已到账";});
-el("daily-link").onclick=()=>{taskDate=state.records.find(r=>r.id===activeRecord).date;openView("daily");};
+el("claim").onclick=async()=>{
+  const id=activeRecord;
+  const saved=await change(()=>{
+    const record=state.records.find(x=>x.id===id);
+    if(!record || record.claimed)return;
+    record.balanceBeforeClaim=state.balance;
+    record.claimed=true;
+    state.balance+=record.total;
+    return "奖励已到账";
+  });
+  if(saved && view==="result" && activeRecord===id && el("claim").hidden)el("daily-link").focus();
+};
+el("daily-link").onclick=()=>{
+  const jumpToReward=el("daily-link").classList.contains("primary");
+  taskDate=state.records.find(r=>r.id===activeRecord).date;
+  openView("daily");
+  if(jumpToReward){
+    el("daily-heading").focus({preventScroll:true});
+    el("first-training-reward").scrollIntoView({block:"start"});
+  }
+};
 el("daily-claim").onclick=()=>change(()=>{
   const claims=state.dailyClaims ||= {};
   if(claims[taskDate]||!rewardRecords(taskDate).length)return;

@@ -232,3 +232,7 @@ dialog{border:1px solid var(--line);border-radius:16px;padding:24px;max-width:90
     forced-color-adjust:none; background:ButtonText;
   }
 }
+
+#session-start {width:100%; margin-top:12px; min-height:44px}
+#session-hint {margin:6px 0; color:#fff9e5}
+#daily-training {margin-bottom:16px}

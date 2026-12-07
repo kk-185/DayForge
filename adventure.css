@@ -1,0 +1,132 @@
+#home-help {
+  min-height:44px;
+  margin-top:5px;
+  padding-inline:0;
+  border:0;
+  background:transparent;
+  color:#ffebbc;
+  font-size:14px;
+  text-decoration:underline;
+  text-underline-offset:4px;
+}
+#home-help:hover {color:white}
+#home-help:focus-visible {outline-color:#ffe5a5}
+#dayforge-guide {
+  width:min(590px,calc(100vw - 28px));
+  max-height:calc(100dvh - 28px);
+  padding:clamp(16px,4vw,26px);
+  background:#fffef8;
+}
+.guide-head {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.guide-head button {min-width:60px;min-height:44px}
+.guide-steps {list-style:none;margin:16px 0 0;padding:0}
+.guide-steps li {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:16px;
+  padding-block:14px;
+  border-top:1px solid var(--line);
+}
+.guide-steps h3 {margin:0;font-size:17px}
+.guide-steps p {margin-top:4px;color:var(--muted);font-size:14px}
+.guide-steps button {min-height:44px;white-space:nowrap}
+.daily-side {display:grid;gap:18px}
+#first-training-reward {scroll-margin-top:20px}
+#daily-info {margin-top:6px}
+#forge-impact,#traveler-damage {color:var(--green);font-weight:650}
+#forge-impact {
+  padding:11px 13px;
+  border-radius:8px;
+  background:#eef1e7;
+}
+.adventure-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);
+  align-items:start;
+  gap:18px;
+}
+.encounter.sheet {padding:0;overflow:hidden}
+.encounter-art {margin:0;background:#5e5a3d}
+.encounter-art img {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:2/1;
+  object-fit:cover;
+  object-position:50% 46%;
+}
+.encounter-content,.expedition-card {padding:clamp(16px,3vw,26px)}
+.encounter-title,.encounter-health {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+}
+.encounter-title h2 {font-size:clamp(24px,4vw,34px);color:var(--forest)}
+.encounter-title small {
+  padding:3px 8px;
+  border-radius:5px;
+  white-space:nowrap;
+  color:var(--green);
+  background:#edf0e5;
+}
+.encounter-content p,.expedition-card p {color:var(--muted);margin-top:7px}
+.encounter-health {margin-top:20px}
+.encounter-health strong {font-variant-numeric:tabular-nums}
+#encounter-health {
+  display:block;
+  width:100%;
+  height:10px;
+  margin:6px 0 10px;
+  appearance:none;
+  border:0;
+  border-radius:8px;
+  background:#eeece0;
+  accent-color:var(--green);
+  overflow:hidden;
+}
+#encounter-health::-webkit-progress-bar {background:#eeece0}
+#encounter-health::-webkit-progress-value {background:var(--green)}
+#encounter-health::-moz-progress-bar {background:var(--green)}
+.encounter-actions {display:flex;flex-wrap:wrap;gap:8px}
+.encounter-actions:not(:has(button:not([hidden]))) {display:none}
+.encounter-actions button {margin-top:16px;min-height:44px;min-width:124px}
+.adventure-aside {display:grid;gap:18px}
+#encounter-power {color:var(--forest);font-weight:650}
+#encounter-power-detail {font-size:14px}
+#encounter-route {list-style:none;margin:15px 0;padding:0}
+#encounter-route li {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:4px 12px;
+  border-top:1px solid var(--line);
+  padding:9px 0;
+}
+#encounter-route [aria-current] {font-weight:650;color:var(--forest)}
+.encounter-prize {display:flex;align-items:center;gap:14px}
+.encounter-prize img {object-fit:contain;border-radius:8px}
+.adventure-receipt {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:3px 12px;
+  padding:8px 12px;
+  margin-top:16px;
+  border-radius:8px;
+  background:#ecf0e5;
+  color:var(--forest);
+}
+.adventure-receipt button {min-height:44px}
+.prize-details {display:grid;gap:2px}
+.item-usage {color:var(--green)}
+@media (max-width:740px) {
+  .adventure-layout {grid-template-columns:minmax(0,1fr)}
+  .encounter-art img {aspect-ratio:2.1/1}
+}
+@media (max-width:450px) {
+  .guide-steps li {grid-template-columns:1fr;gap:3px}
+  .guide-steps button {justify-self:start}
+}

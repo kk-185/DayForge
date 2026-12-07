@@ -1,14 +1,14 @@
 "use strict";
 
 const goods = [
-  {id:"stone", name:"强化石", category:"养成材料", price:10, detail:"一簇琥珀色的基础强化矿石。"},
-  {id:"rune", name:"突破符石", category:"养成材料", price:30, detail:"刻有旅人印记的进阶材料。"},
-  {id:"dew", name:"晨露精华", category:"养成材料", price:18, detail:"封存在玻璃瓶中的金色晨露。"},
-  {id:"seed", name:"伙伴口粮", category:"养成材料", price:12, detail:"为同行伙伴准备的一袋谷物。"},
-  {id:"wrap", name:"训练护腕", category:"旅人装备", price:25, detail:"一对缝有蜡线的皮革护腕。"},
-  {id:"cloak", name:"林地短斗篷", category:"旅人装备", price:60, detail:"黄铜环扣系住的苔绿色斗篷。"},
-  {id:"compass", name:"寻路罗盘", category:"纪念收藏", price:35, detail:"旅人随身携带的黄铜指北针。"},
-  {id:"medal", name:"日光勋章", category:"纪念收藏", price:50, detail:"系着墨绿绶带的太阳纹纪念章。"}
+  {id:"stone", name:"强化石", category:"养成材料", price:10, usage:"强化旅人或装备"},
+  {id:"rune", name:"突破符石", category:"养成材料", price:30, usage:"用途暂未开放", pending:true},
+  {id:"dew", name:"晨露精华", category:"养成材料", price:18, usage:"用途暂未开放", pending:true},
+  {id:"seed", name:"伙伴口粮", category:"养成材料", price:12, usage:"用途暂未开放", pending:true},
+  {id:"wrap", name:"训练护腕", category:"旅人装备", price:25, usage:"穿戴后增加副本伤害"},
+  {id:"cloak", name:"林地短斗篷", category:"旅人装备", price:60, usage:"穿戴后增加副本伤害"},
+  {id:"compass", name:"寻路罗盘", category:"纪念收藏", price:35, usage:"存入背包收藏"},
+  {id:"medal", name:"日光勋章", category:"纪念收藏", price:50, usage:"存入背包收藏"}
 ];
 const goodsById = new Map(goods.map(item=>[item.id,item]));
 const pool = [
@@ -48,10 +48,10 @@ function renderShop() {
   el("stock-list").replaceChildren(...shelf.map(item=>{
     const b=node("button","","stock-item");
     b.dataset.item=item.id;
-    b.setAttribute("aria-label","查看"+item.name+"，"+item.price+"积分");
+    b.setAttribute("aria-label","查看"+item.name+"，"+item.price+"积分，"+item.usage);
     const photo=node("div","","stock-art");photo.append(art(item.id));
     const body=node("div","","stock-body");
-    body.append(node("small",item.category),node("strong",item.name));
+    body.append(node("small",item.category),node("strong",item.name),node("small",item.usage,"item-usage"));
     const foot=node("div","","stock-foot");
     foot.append(node("b",item.price+" 积分"),node("span",uniqueItem(item)&&owned(item.id)?"已收藏":"持有 "+owned(item.id)));
     b.append(photo,body,foot);
@@ -72,10 +72,13 @@ function renderDraw() {
   el("draw-shortfall").textContent=state.balance<drawCost?"还差 "+(drawCost-state.balance)+" 积分":"";
   el("draw-art").src="assets/market/"+(revealed?.id??"chest")+".webp";
   el("draw-title").textContent=revealed?"抽得"+goodsById.get(revealed.id).name+" × "+revealed.qty:"日光补给箱";
-  el("draw-meta").textContent=revealed?"已存入背包，目前持有 "+owned(revealed.id)+" 件。":"每次抽取一份材料，直接存入背包。";
+  const futureChance=pool.filter(prize=>goodsById.get(prize.id).pending).reduce((sum,prize)=>sum+prize.chance,0);
+  el("draw-meta").textContent=revealed?"已存入背包，目前持有 "+owned(revealed.id)+" 件。"+goodsById.get(revealed.id).usage+"。":"每次抽取一份材料。抽到用途暂未开放材料的概率为 "+futureChance+"%。";
   el("prize-list").replaceChildren(...pool.map(prize=>{
     const row=node("div","","prize-row");
-    row.append(art(prize.id),node("span",goodsById.get(prize.id).name+" × "+prize.qty),node("b",prize.chance+"%"));
+    const item=goodsById.get(prize.id), details=node("div","","prize-details");
+    details.append(node("span",item.name+" × "+prize.qty),node("small",item.usage,"item-usage"));
+    row.append(art(prize.id),details,node("b",prize.chance+"%"));
     return row;
   }));
   const recent=state.recentDraws??[];
@@ -93,7 +96,7 @@ function order(item) {
   const alreadyOwned=item&&uniqueItem(item)&&owned(item.id)>0;
   el("order-art").src="assets/market/"+(isDraw?"chest":item.id)+".webp";
   el("order-title").textContent=isDraw?"打开日光补给箱":item.name;
-  const description=isDraw?"随机获得本页奖池中的一份材料。":item.detail;
+  const description=isDraw?"随机获得本页奖池中的一份材料。":"用途："+item.usage+"。";
   el("order-cost").textContent=description+" 本次消耗 "+price+" 积分，当前余额 "+state.balance+" 积分。";
   el("confirm").textContent=alreadyOwned?"已收藏":state.balance<price?"还差 "+(price-state.balance)+" 积分":isDraw?"确认抽取":"确认兑换";
   el("confirm").disabled=alreadyOwned||state.balance<price;

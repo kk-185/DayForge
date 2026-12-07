@@ -6,6 +6,13 @@ function dayDate(key) { return new Date(key+"T12:00:00"); }
 function savedOn(key) { return state.records.filter(record => record.date === key); }
 function rewardRecords(key) { return savedOn(key).filter(record => record.rewardEligible !== false); }
 
+function pendingTraining(day) {
+  return savedOn(day).find(record => !record.claimed && record.total>0);
+}
+function openTrainingReward(record) {
+  activeRecord=record.id;
+  openView("result");
+}
 function recordLink(record) {
   const names = record.items.map(item => find(item.id)?.name || "自建动作");
   const button = node("button",names.join("、"),"record-link");
@@ -29,10 +36,15 @@ function renderHome() {
   el("home-plan-summary").textContent = draft.length
     ? "已勾选 "+draft.filter(item => item.done).length+" / "+draft.length+" 项 · "+draft.slice(0,2).map(item => find(item.id)?.name).join("、")+(draft.length>2?" 等":"")
     : records.length ? "今天已保存 "+records.length+" 次训练" : "今天想练些什么？";
+  const pending=pendingTraining(key);
+  el("home-pending").hidden=!pending;
+  el("home-pending").onclick=pending ? ()=>openTrainingReward(pending) : null;
+  el("home-start").classList.toggle("primary",!pending);
   el("home-start").textContent = draft.length ? "继续本次训练" : "选训练动作";
   el("home-check-status").textContent = state.checkins?.[key] ? "今日已盖章" : "今天可以盖章";
   el("home-stones").textContent = "强化石 × "+owned("stone");
   el("home-activity").textContent = "今日活跃 "+activityScore(key)+" / 500";
+  el("home-adventure").textContent = adventureHomeStatus();
   const weekStart = dayDate(key);
   weekStart.setDate(weekStart.getDate()-(weekStart.getDay()+6)%7);
   const logged = new Set(state.records.map(record => record.date));
@@ -62,14 +74,28 @@ function startToday(afterTraining) {
   el("date").value = key;
   const hasDraft = Boolean(state.plans[key]?.length);
   showPanel(hasDraft?"session":"library");
-  openView("plan");
   el("log-mode").hidden = !afterTraining;
+  openView("plan");
   if(afterTraining) el("log-mode").textContent = hasDraft
     ? "练后补记 · 填好实际训练量，勾选完成的动作后保存。"
     : "练后补记 · 点选做过的动作，再到「本次训练」填写并保存。";
 }
 el("home-start").onclick = () => startToday(false);
 el("home-log").onclick = () => startToday(true);
+
+const guide=el("dayforge-guide");
+el("home-help").onclick=()=>guide.showModal();
+el("close-guide").onclick=()=>guide.close();
+function useGuide(action, heading) {
+  guide.close();
+  action();
+  heading().focus({preventScroll:true});
+}
+el("guide-plan").onclick=()=>useGuide(()=>startToday(false),()=>el("plan").querySelector("h1"));
+el("guide-log").onclick=()=>useGuide(()=>startToday(true),()=>el("plan").querySelector("h1"));
+el("guide-rewards").onclick=()=>useGuide(()=>el("home-tasks").click(),()=>el("daily").querySelector("h1"));
+el("guide-traveler").onclick=()=>useGuide(()=>openView("traveler"),()=>el("traveler-heading"));
+for(const id of ["plan","daily","traveler"])el(id).querySelector("h1").tabIndex=-1;
 
 let selectedDay = currentDay();
 function renderCalendar() {
@@ -108,6 +134,8 @@ function renderCalendar() {
   el("sign-today").hidden = selectedDay!==now;
   el("sign-today").disabled = Boolean(signed[now]);
   el("sign-today").textContent = signed[now] ? "已盖章 · 5 积分已到账" : "领取 5 积分并盖章";
+  el("close-welcome").textContent = signed[now] ? "返回今日" : "稍后签到";
+  el("close-welcome").classList.toggle("primary",Boolean(signed[now]));
 }
 function moveMonth(offset) {
   const day = dayDate(selectedDay);
@@ -119,14 +147,15 @@ function moveMonth(offset) {
 el("prev-month").onclick = () => moveMonth(-1);
 el("next-month").onclick = () => moveMonth(1);
 el("this-month").onclick = () => {selectedDay=currentDay();renderCalendar();};
-el("sign-today").onclick = () => {
+el("sign-today").onclick = async () => {
   const key=selectedDay;
-  change(() => {
+  const saved=await change(() => {
     if(key!==currentDay() || state.checkins?.[key]) return;
     (state.checkins ||= {})[key]=true;
     state.balance+=5;
     return "已盖章，5 积分已到账";
   });
+  if(saved && welcome.open && state.checkins?.[key])el("close-welcome").focus();
 };
 
 const calendarLayout = document.querySelector(".calendar-layout");
@@ -140,7 +169,13 @@ function welcomeToday() {
   welcome.showModal();
   localStorage.setItem("dayforge.lastWelcome",key);
 }
-el("close-welcome").onclick=()=>welcome.close();
+el("close-welcome").onclick=()=>{
+  welcome.close();
+  if(state.checkins?.[currentDay()]){
+    openView("home");
+    (pendingTraining(currentDay()) ? el("home-pending") : el("home-start")).focus({preventScroll:true});
+  }
+};
 welcome.addEventListener("close",()=>{
   el("calendar").append(calendarLayout);
   if(view==="calendar")renderCalendar();
@@ -185,7 +220,12 @@ function renderActivity() {
     return li;
   }));
   const recorded=rewardRecords(taskDate).length>0, received=Boolean(state.dailyClaims?.[taskDate]);
+  const pending=pendingTraining(taskDate), training=el("daily-training");
+  training.hidden=!pending && (taskDate!==currentDay() || (recorded && !state.plans[taskDate]?.length));
+  training.textContent=pending ? "去领取训练积分" : state.plans[taskDate]?.length ? "进入本次训练" : "去选训练动作";
+  training.onclick=pending ? ()=>openTrainingReward(pending) : ()=>startToday(false);
   el("daily-info").textContent=received?"10 积分已到账":taskDate<currentDay() && !recorded?"历史补记已保存，仅当天记录可获得首次训练奖励。":"当天首次保存训练，可领 10 积分。";
+  el("daily-claim").textContent="领取首次训练奖励 · 10 积分";
   el("daily-claim").hidden=received;
   el("daily-claim").disabled=!recorded;
   el("daily-shop").hidden=!received && !collected;
@@ -227,6 +267,14 @@ function renderForge() {
   }));
   el("forge-stock").textContent="背包持有 "+owned("stone")+" 枚";
   el("forge-state").textContent = !traveler ? "创建旅人后即可使用强化石。" : !canUpgrade ? "这件装备还未收入背包。" : "Lv."+level+" → Lv."+(level+1);
+  const impact=el("forge-impact");
+  impact.hidden=!canUpgrade;
+  if(canUpgrade){
+    const before=adventurePower().total, after=adventurePower(forgeTarget).total;
+    impact.textContent = after>before ? "每次出战 "+before+" → "+after+" 点伤害"
+      : !isPerson && !equippedItems().includes(forgeTarget) ? "当前 "+before+" 点伤害 · 穿戴后按装备加成上限计算"
+        : "当前 "+before+" 点伤害 · 此项出战加成已达上限";
+  }
   const action=el("forge-action");
   action.disabled = canUpgrade && owned("stone")<1;
   action.textContent = !traveler ? "创建旅人" : !canUpgrade ? "查看装备" : owned("stone")<1 ? "还差 1 枚强化石" : "使用 1 枚强化石";
