@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DayForge · 今日训练</title>
+  <link rel="stylesheet" href="dayforge.css">
+  <script defer src="exercises.js"></script><script defer src="dayforge.js"></script><script defer src="sets.js"></script><script defer src="traveler.js"></script><script defer src="journal.js"></script><script defer src="market.js"></script>
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="traveler.css">
+  <link rel="stylesheet" href="journal.css">
+</head>
+<body>
+  <header><div class="header-inner"><strong class="brand"><i aria-hidden="true">✳</i>DayForge</strong><nav aria-label="主导航"><button data-view="home">今日</button><button data-view="plan">训练计划</button><button data-view="history">运动记录</button><button data-view="shop">积分商城</button><button data-view="traveler">旅人</button></nav></div></header>
+  <main>
+    <section id="home" class="journal-page" aria-labelledby="home-heading" hidden>
+      <div class="home-cover">
+        <div><div class="home-identity"><button id="home-avatar" data-view="traveler" aria-label="创建我的旅人"><img id="home-portrait" alt="" width="72" height="72"></button><div><p id="home-date"></p><h1 id="home-heading">今日训练</h1></div></div><p id="home-plan-summary"></p>
+          <div class="home-actions"><button id="home-start" class="primary">选训练动作</button><button id="home-log">练后补记</button></div>
+        </div>
+      </div>
+      <div class="home-grid">
+        <article class="sheet home-week"><div class="journal-row"><h2>这一周</h2><button data-view="history" class="nav-next text-link">运动记录</button></div>
+          <p class="week-total"><strong id="home-days">0</strong> 天训练</p><div id="home-week-strip" aria-label="本周训练日期"></div>
+          <ul id="home-sessions"></ul></article>
+        <div class="home-side">
+          <article class="home-entry sign-entry"><span class="entry-mark" aria-hidden="true">☼</span><div><h2>签到月历</h2><p id="home-check-status"></p></div><button data-view="calendar" aria-label="查看签到月历" class="nav-next icon-only"></button></article>
+          <article class="home-entry"><span class="entry-mark activity-mark" aria-hidden="true">✦</span><div><h2>每日任务</h2><p id="home-activity"></p></div><button id="home-tasks" aria-label="查看每日任务" class="nav-next icon-only"></button></article>
+          <article class="home-entry"><img src="assets/market/stone.webp" alt=""><div><h2>旅人强化</h2><p id="home-stones"></p></div><button data-view="forge" aria-label="进入旅人强化" class="nav-next icon-only"></button></article>
+        </div>
+      </div>
+    </section>
+    <section id="calendar" class="journal-page" aria-labelledby="calendar-heading" hidden>
+      <button class="nav-prev text-link" data-view="home">今日</button><h1 id="calendar-heading">签到月历</h1>
+      <div class="calendar-layout"><article class="sheet calendar-sheet">
+        <div class="journal-row"><h2 id="calendar-month"></h2><div class="month-controls"><button id="prev-month" aria-label="上个月" class="nav-prev icon-only month-step"></button><button id="this-month">本月</button><button id="next-month" aria-label="下个月" class="nav-next icon-only month-step"></button></div></div>
+        <div class="calendar-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div id="calendar-days" role="group" aria-label="选择日期"></div>
+        <div class="calendar-key"><span>☼ 已签到</span><span>● 有训练</span></div>
+      </article><aside class="sheet day-detail"><img class="stamp-art" src="assets/market/medal.webp" alt=""><small id="calendar-count"></small><h2 id="day-heading"></h2><p id="day-state"></p><ul id="day-records"></ul><button id="sign-today" class="primary">领取 5 积分并盖章</button></aside></div>
+    </section>
+    <section id="forge" class="journal-page" aria-labelledby="forge-heading" hidden>
+      <button class="nav-prev text-link" data-view="traveler">旅人</button><h1 id="forge-heading">旅人强化</h1>
+      <div class="forge-layout"><figure class="forge-stage"><img id="forge-art" alt=""><figcaption id="forge-caption"></figcaption></figure>
+        <article class="sheet forge-controls"><h2>选择强化对象</h2><div id="forge-targets" role="group" aria-label="强化对象"></div>
+          <div class="forge-cost"><img src="assets/market/stone.webp" alt=""><div><strong>强化石 × 1</strong><small id="forge-stock"></small></div></div>
+          <p id="forge-state" role="status"></p><button id="forge-action" class="primary"></button><button data-view="shop" class="nav-next text-link">前往积分商城</button>
+        </article></div>
+    </section>
+    <section id="plan" hidden>
+      <div class="heading"><div><small id="plan-date"></small><h1>训练计划</h1><span id="hero-status"></span></div></div>
+      <p id="log-mode" hidden></p><div class="weekbar"><label>训练日期 <input type="date" id="date"></label><div id="week" role="group" aria-label="切换本周训练日"></div></div>
+      <div class="mobile-switch" role="group" aria-label="切换训练面板"><button data-panel="library" aria-pressed="true">选动作</button><button data-panel="session" aria-pressed="false">本次训练 <span id="selected-count">0</span></button></div>
+      <div class="layout" data-panel="library">
+        <section class="sheet library">
+          <section class="selection-summary" aria-labelledby="selection-heading">
+            <div class="section-head"><h2 id="selection-heading">当日已选</h2><span id="picked-count"></span></div>
+            <div id="picked-actions"></div>
+          </section>
+          <div class="section-head"><h2>动作库 <small id="match-count"></small></h2><button id="new-exercise" type="button"><span aria-hidden="true">＋</span> 自建动作</button></div>
+          <div class="filters">
+            <input type="search" id="search" placeholder="搜索动作" aria-label="搜索动作名称">
+            <button type="button" id="env" class="filter-toggle" value="全部环境" data-label="训练环境" aria-label="训练环境，全部环境" aria-controls="filter-options" aria-expanded="false">全部环境</button>
+            <button type="button" id="part" class="filter-toggle" value="全部部位" data-label="训练部位" aria-label="训练部位，全部部位" aria-controls="filter-options" aria-expanded="false">全部部位</button>
+            <div id="filter-options" role="group" hidden></div>
+          </div>
+          <div id="cards"></div>
+        </section>
+        <aside class="sheet session"><div class="session-head"><h2>本次训练</h2><p id="quota"></p><div id="slots" aria-hidden="true"></div><small id="base-quota"></small></div><div id="list"></div><label id="duration-label">本次总时长（选填） <input id="elapsed" type="number" min="1" step="1" placeholder="分钟" aria-label="本次总时长（分钟）"></label><p id="partial-note" hidden>逐组进度会保存。勾选已完成的动作，即可结算动作积分。</p><button id="save" class="primary">结束并保存训练</button></aside>
+      </div>
+    </section>
+    <section id="result" hidden><small>训练结算</small><h1>运动记录已保存</h1><article class="sheet"><h2 id="summary"></h2><div id="breakdown"></div><p id="total"></p><div class="actions"><button id="claim" class="primary">领取奖励</button><button data-view="shop" id="visit">去积分商城</button><button id="daily-link">查看每日任务</button><button data-view="history">查看运动记录</button></div><button id="result-traveler" data-view="traveler"></button></article></section>
+    <section id="traveler" hidden aria-labelledby="traveler-heading">
+      <div class="traveler-layout">
+        <figure class="traveler-plate">
+          <img id="traveler-art" alt="">
+          <figcaption id="traveler-caption"></figcaption>
+        </figure>
+        <div class="traveler-controls">
+          <h1 id="traveler-heading">创建旅人</h1>
+          <form id="traveler-form">
+            <fieldset><legend>选择外观</legend><div id="traveler-looks"></div></fieldset>
+            <label for="traveler-name">旅人名字</label>
+            <input id="traveler-name" maxlength="16" required placeholder="为旅人起名" autocomplete="off">
+            <div class="traveler-buttons"><button type="button" id="cancel-look">取消</button><button class="primary" id="save-look">创建旅人</button></div>
+          </form>
+          <div id="traveler-profile" hidden>
+            <div class="traveler-meta"><span id="traveler-days"></span><button id="edit-look">编辑旅人</button></div>
+            <h2>我的装备</h2><div id="traveler-gear"></div>
+            <p id="fitting-status" role="status"></p>
+            <button data-view="forge" class="nav-next upgrade-entry">用材料强化</button>
+            <a class="nav-next store-link" href="#shop">前往积分商城</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="daily" class="journal-page" hidden><button data-view="home" class="nav-prev text-link">今日</button><h1>每日任务</h1>
+      <div class="activity-layout"><article class="activity-board"><p id="activity-date"></p><h2>今日活跃度</h2><p class="activity-total"><strong id="activity-value"></strong> / 500</p><p>任意 4 项可领满阶段奖励</p>
+        <progress id="activity-meter" max="500" aria-label="日活跃度"></progress><div id="activity-milestones"></div><button class="primary" id="stage-claim"></button>
+      </article><article class="sheet"><h2>日常行动</h2><ul id="activity-list"></ul><h2 id="daily-heading">首次训练奖励</h2><p id="daily-info"></p><div class="actions"><button class="primary" id="daily-claim">领取每日奖励</button><button data-view="shop" id="daily-shop">去积分商城</button><button data-view="history">查看运动记录</button></div></article></div>
+    </section>
+    <section id="history" hidden><small>日光旅人</small><h1>运动记录</h1><div class="sheet"><label>训练天数 <select id="period"><option>本周</option><option>本月</option><option>今年</option><option>累计</option></select></label><h2 id="count"></h2><div id="records"></div><button data-view="plan">回到训练计划</button></div></section>
+    <section id="shop" class="market-page" hidden>
+      <div class="market-head"><div><small>日光旅人补给站</small><h1>积分商城</h1></div><div class="purse"><span>积分余额</span><strong id="wallet"></strong></div></div>
+      <div class="market-layout">
+        <article class="stock sheet"><div class="section-head"><h2>物品货架</h2><span id="stock-count"></span></div>
+          <div id="shop-filters" class="shelf-filters" role="group" aria-label="商品类别"></div>
+          <div id="stock-list"></div>
+        </article>
+        <aside class="market-side">
+          <article class="supply-promo"><img src="assets/market/chest.webp" alt=""><h2>日光补给箱</h2><p>15 积分一次，可能开出成组材料。</p><a href="#draw" class="nav-next market-link">查看奖池与抽取</a></article>
+          <article class="sheet bag"><h2>我的背包</h2><div id="bag-list"></div><a class="nav-next store-link" href="#traveler">查看旅人装备</a></article>
+        </aside>
+      </div>
+      <p id="shop-status" role="status"></p>
+    </section>
+    <section id="draw-page" class="market-page" hidden>
+      <a class="nav-prev back-link" href="#shop">返回积分商城</a>
+      <div class="market-head"><div><small>日光旅人补给站</small><h1>补给抽取</h1></div><div class="purse"><span>积分余额</span><strong id="draw-balance"></strong></div></div>
+      <div class="draw-layout">
+        <article class="draw-stage">
+          <img id="draw-art" src="assets/market/chest.webp" alt=""><div class="draw-copy" aria-live="polite"><h2 id="draw-title">日光补给箱</h2><p id="draw-meta">每次抽取一份材料，直接存入背包。</p></div>
+          <button class="primary" id="draw">15 积分抽一次</button><span id="draw-shortfall"></span>
+        </article>
+        <div class="draw-info"><article class="sheet"><h2>本期奖池</h2><p>每次独立抽取，概率如下。</p><div id="prize-list"></div></article>
+          <article class="sheet"><h2>最近抽取</h2><div id="draw-log"></div></article></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="set-dialog" aria-labelledby="set-heading">
+    <div class="set-header"><div><small>逐组记录</small><h2 id="set-heading"></h2></div><button id="set-close" type="button" aria-label="返回本次训练">×</button></div>
+    <ol id="set-list"></ol>
+    <form id="set-form">
+      <fieldset><legend id="set-next">第 1 组</legend><div class="set-fields">
+        <label>次数<input id="set-reps" type="number" min="1" step="1" required inputmode="numeric"></label>
+        <label>重量（kg，选填）<input id="set-weight" type="number" min="0" step="any" inputmode="decimal" placeholder="自重可留空"></label>
+      </div></fieldset>
+      <p id="set-note" role="status"></p>
+      <div class="set-buttons"><button type="button" id="set-back">返回训练</button><button class="primary" id="set-submit">记下这组</button></div>
+    </form>
+  </dialog>
+  <dialog id="welcome-calendar" aria-labelledby="welcome-title"><div class="welcome-cover"><div><h2 id="welcome-title">每日签到</h2><p>每日 5 积分 · 休息日也能领</p></div><img src="assets/market/medal.webp" alt=""><button id="close-welcome" aria-label="关闭签到月历" autofocus>×</button></div><div id="welcome-body"></div></dialog>
+  <dialog id="exercise-editor" aria-labelledby="editor-title">
+    <h2 id="editor-title">自建动作</h2>
+    <form id="custom">
+      <div class="editor-body">
+        <label class="editor-field">动作名称<input id="custom-name" required maxlength="24" autofocus></label>
+        <fieldset class="editor-kind">
+          <legend>类型</legend>
+          <div class="editor-pair">
+            <label><input type="radio" name="kind" value="力量" checked><span>力量</span></label>
+            <label><input type="radio" name="kind" value="有氧"><span>有氧</span></label>
+          </div>
+        </fieldset>
+        <div class="editor-field">
+          <label id="custom-part-label" for="custom-part">部位</label>
+          <button type="button" id="custom-part" value="自定义" aria-labelledby="custom-part-label custom-part-value" aria-expanded="false" aria-controls="editor-parts"><span id="custom-part-value">未指定</span></button>
+          <div id="editor-parts" role="group" aria-labelledby="custom-part-label" hidden></div>
+        </div>
+      </div>
+      <div class="actions"><button id="close-editor" type="button">取消</button><button class="primary">保存卡片</button></div>
+    </form>
+  </dialog>
+  <dialog id="order" aria-labelledby="order-title"><img id="order-art" alt=""><h2 id="order-title"></h2><p id="order-cost"></p><div class="actions"><button id="cancel">取消</button><button class="primary" id="confirm"></button></div></dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>
