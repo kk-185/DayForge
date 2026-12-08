@@ -113,10 +113,25 @@
           </div>
           <div id="cards"></div>
         </section>
-        <aside class="sheet session"><div class="session-head"><h2 id="session-heading" tabindex="-1">本次训练</h2><p id="session-hint" hidden>每练完一个动作，勾选它前面的方框。</p><p id="quota"></p><div id="slots" aria-hidden="true"></div><small id="base-quota"></small></div><div id="list"></div><label id="duration-label">本次总时长（选填） <input id="elapsed" type="number" min="1" step="1" placeholder="分钟" aria-label="本次总时长（分钟）"></label><p id="partial-note" hidden>逐组进度会保存。勾选已完成的动作，即可结算动作积分。</p><button id="save" class="primary">结束并保存训练</button></aside>
+        <aside class="sheet session"><div class="session-head"><h2 id="session-heading" tabindex="-1">本次训练</h2><p id="session-hint" hidden>记下第一组会自动勾选。只填汇总时，练完请勾选。</p><p id="quota"></p><div id="slots" aria-hidden="true"></div><small id="base-quota"></small></div><div id="list"></div><label id="duration-label">本次总时长（选填） <input id="elapsed" type="number" min="1" step="1" placeholder="分钟" aria-label="本次总时长（分钟）"></label><p id="partial-note" hidden>已取消勾选的逐组记录只保存进度。</p><button id="save" class="primary">结束并保存训练</button></aside>
       </div>
     </section>
-    <section id="result" hidden><small>训练结算</small><h1>运动记录已保存</h1><article class="sheet"><h2 id="summary"></h2><div id="breakdown"></div><p id="total"></p><p id="result-balance" hidden></p><div class="actions"><button id="claim" class="primary">领取奖励</button><button data-view="shop" id="visit">去积分商城</button><button id="daily-link">查看每日任务</button><button data-view="history">查看运动记录</button></div><div id="result-adventure" class="adventure-receipt" hidden><p id="result-attack"></p><button class="text-link nav-next" data-view="adventure">查看副本</button></div><button id="result-traveler" data-view="traveler"></button></article></section>
+    <section id="result" hidden aria-labelledby="result-heading">
+      <h1 id="result-heading">运动记录已保存</h1>
+      <article class="sheet result-details" aria-labelledby="result-training-heading">
+        <h2 id="result-training-heading">这次练了什么</h2>
+        <p id="summary"></p><div id="breakdown"></div>
+        <button id="complete-receipt" type="button" hidden>把这些动作标为已完成</button>
+      </article>
+      <article class="sheet result-rewards" aria-labelledby="result-rewards-heading">
+        <h2 id="result-rewards-heading">这次得到了什么</h2>
+        <div class="result-points"><img id="receipt-stamp" src="assets/home/sign-stamp.webp" alt="" width="44" height="44" hidden><p id="total"></p></div>
+        <p id="result-balance" hidden></p>
+        <div class="actions"><button id="claim" class="primary">领取奖励</button><button data-view="shop" id="visit">去积分商城</button><button id="daily-link">查看每日任务</button><button data-view="history">查看运动记录</button></div>
+        <div id="result-adventure" class="adventure-receipt" hidden><p id="result-attack"></p><button class="text-link nav-next" data-view="adventure">查看副本</button></div>
+        <button id="result-traveler" data-view="traveler"></button>
+      </article>
+    </section>
     <section id="traveler" hidden aria-labelledby="traveler-heading">
       <div class="traveler-layout">
         <figure class="traveler-plate">
@@ -243,6 +258,15 @@
       </div>
     </section>
   </main>
+  <dialog id="save-confirm" aria-labelledby="save-confirm-heading" aria-describedby="save-confirm-note">
+    <h2 id="save-confirm-heading">这些动作练完了吗？</h2>
+    <p id="save-confirm-note"></p>
+    <div class="actions">
+      <button id="confirm-done" type="button" class="primary" autofocus>标为完成并保存</button>
+      <button id="confirm-progress" type="button">只保存进度</button>
+      <button id="confirm-back" type="button" class="text-link">返回训练</button>
+    </div>
+  </dialog>
   <dialog id="set-dialog" aria-labelledby="set-heading">
     <div class="set-header"><div><small>逐组记录</small><h2 id="set-heading"></h2></div><button id="set-close" type="button" aria-label="返回本次训练">×</button></div>
     <ol id="set-list"></ol>
@@ -259,7 +283,7 @@
   <dialog id="dayforge-guide" aria-labelledby="guide-heading">
     <div class="guide-head"><h2 id="guide-heading">DayForge 使用说明</h2><button id="close-guide" autofocus>关闭</button></div>
     <ul class="guide-steps">
-      <li><div><h3>练前安排</h3><p>选好动作，点「开始训练」。练完一项就勾选一项。</p></div><button class="text-link nav-next" id="guide-plan">去选动作</button></li>
+      <li><div><h3>练前安排</h3><p>选好动作，点「开始训练」。逐组记录会自动勾选，只填汇总时请在练完后勾选。</p></div><button class="text-link nav-next" id="guide-plan">去选动作</button></li>
       <li><div><h3>练后补记</h3><p>选做过的动作，填上实际组数、次数和重量，再保存。</p></div><button class="text-link nav-next" id="guide-log">去补记</button></li>
       <li><div><h3>领取奖励</h3><p>签到领 5 分，保存训练后在结算领训练积分。首次训练及活跃奖励在每日任务领取。</p></div><button class="text-link nav-next" id="guide-rewards">看每日任务</button></li>
       <li><div><h3>培养旅人</h3><p>用积分换装备，用强化石升级。接取副本后，保存当天训练就能出战。</p></div><button class="text-link nav-next" id="guide-traveler">查看旅人</button></li>

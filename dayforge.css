@@ -148,6 +148,7 @@ main{padding-top:23px;padding-bottom:76px}
 details{padding-top:14px;margin-top:12px;border-top:1px solid var(--line)}summary{color:var(--green);font-size:14px;font-weight:650}
 form,.actions,.metric{gap:8px;flex-wrap:wrap}form{margin-top:12px}form input{min-width:80px;flex:1}form select,form button{font-size:14px}
 .session{padding:0;overflow:hidden}.session-head{padding:20px 20px 16px;background:var(--forest);color:#fff9e5}.session-head h2{font-size:21px}
+#base-quota{color:#e4e8d6}
 #quota{font-size:12px;color:#e4e8d6;margin:6px 0 13px}#slots{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#slots i{height:5px;background:#596358;border-radius:8px}#slots .filled{background:#ecc969}#slots .used{background:#c0d2a7}
 #list{padding:0 18px}.session-empty{padding:24px 0 10px}.session-empty p{margin:6px 0 14px;color:var(--muted);font-size:14px}.session-empty button,.item-head button{font-size:13px;color:var(--green)}
 .item{padding:14px 0;border-bottom:1px solid var(--line)}.item-head label{font-weight:700}.item-head input{width:17px;height:17px;accent-color:var(--green);vertical-align:middle}.item-head button{border:0;padding:5px;background:transparent}
@@ -179,9 +180,29 @@ form,.actions,.metric{gap:8px;flex-wrap:wrap}form{margin-top:12px}form input{min
 #partial-note {margin:12px 18px 0;color:var(--green);font-size:13px}
 #result article > #result-traveler {margin:16px 0 0;min-height:44px}
 main>section:not(#plan){max-width:920px;margin:22px auto}main>section:not(#plan)>h1{margin:8px 0 24px}
-#result article,#daily article{max-width:760px;border-top:5px solid var(--green)}
-#summary{margin:0 0 12px}.line{padding:13px 0;border-bottom:1px solid var(--line)}.receipt small{display:block}.receipt b{color:var(--amber)}
-#total,#daily-info{background:var(--soft,#f2ead4);border-radius:8px;padding:12px 16px;margin:16px 0;font-weight:650}
+#daily article{max-width:760px;border-top:5px solid var(--green)}
+#result{max-width:760px;margin-inline:auto}
+#result article {margin-top:16px}
+#summary{margin:6px 0;color:var(--muted);font-size:14px}
+.line{padding:13px 0;border-bottom:1px solid var(--line)}.receipt small{display:block}.receipt b{color:var(--amber)}
+.receipt{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:start;gap:10px}
+.receipt-art{object-fit:contain}
+.receipt-info{min-width:0;overflow-wrap:anywhere}
+.receipt-info small,.receipt .receipt-unscored{color:var(--muted)}
+.receipt b{font-size:14px}
+#complete-receipt{margin-top:12px;min-height:44px}
+.result-rewards{background:#fbf8ed}
+.result-points{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:10px}
+.result-points img{flex:none;object-fit:contain}
+#total{color:var(--amber);font-weight:650}
+#total strong{font-size:24px;font-variant-numeric:tabular-nums}
+#total small{display:block;color:var(--muted);font-size:13px;font-weight:500}
+#result-balance{font-size:14px;color:var(--muted);margin-bottom:10px}
+#result .actions,#save-confirm .actions{display:flex;flex-wrap:wrap;gap:8px}
+#result .actions button,#save-confirm .actions button{min-height:44px}
+#save-confirm{width:min(440px,calc(100vw - 24px));max-width:none}
+#save-confirm .actions{margin-top:16px}
+#daily-info{background:var(--soft,#f2ead4);border-radius:8px;padding:12px 16px;margin:16px 0;font-weight:650}
 #records{margin:10px 0 20px}#records .line{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}#count{margin-top:15px}
 .shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.shop-grid article{border-top:4px solid var(--green)}.shop-grid article+article{border-top-color:#ba8d2d}.shop-grid p{margin:12px 0 22px}
 #shop-status{margin:14px 0;color:var(--green)}

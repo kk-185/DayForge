@@ -19,7 +19,7 @@ function applyAdventureTraining(record) {
   const adventure = state.adventure;
   const run = adventure?.runs[adventure.active];
   const eligible = record.date===currentDay() && record.rewardEligible!==false &&
-    record.items.some(item=>item.completed!==false);
+    hasCompletedAction(record);
   if(!state.traveler || !eligible || !run?.hp || adventure.attacks[record.date]) return;
   const damage = Math.min(adventurePower().total,run.hp);
   run.hp -= damage;
@@ -33,7 +33,7 @@ function takeEncounter(encounter, previous) {
     if(adventure.runs[encounter.id] || (previous && !adventure.runs[previous]?.claimed)) return;
     adventure.active = encounter.id;
     adventure.runs[encounter.id] = {hp:encounter.hp,claimed:false};
-    const training = rewardRecords(currentDay()).find(record=>record.items.some(item=>item.completed!==false));
+    const [training] = rewardRecords(currentDay());
     if(training) applyAdventureTraining(training);
     return adventure.runs[encounter.id].hp===0 ? "已用今天的训练通关，可领取首通奖励。" : "已接取"+encounter.name;
   });
@@ -69,7 +69,7 @@ function renderAdventure() {
   const remaining = run?.hp ?? encounter.hp;
   const power = adventurePower();
   const todayAttack = adventure?.attacks[currentDay()];
-  const todayTraining = rewardRecords(currentDay()).some(record=>record.items.some(item=>item.completed!==false));
+  const todayTraining = rewardRecords(currentDay()).length > 0;
   const art = el("encounter-image");
   art.src = "assets/adventure/"+encounter.id+".webp";
   el("encounter-name").textContent = encounter.name;
@@ -138,7 +138,7 @@ function renderAdventureReceipt(record) {
   const used = attack?.recordId===record.id;
   const allCleared = adventure?.runs[encounters.at(-1).id]?.claimed;
   const canStart = !attack && !allCleared && record.rewardEligible!==false && record.date===currentDay() &&
-    record.items.some(item=>item.completed!==false);
+    hasCompletedAction(record);
   el("result-adventure").hidden = !used && !canStart;
   if(used){
     const encounter = encounters.find(item=>item.id===attack.encounterId);

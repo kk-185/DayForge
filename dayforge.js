@@ -59,7 +59,7 @@ function catalog() {
 }
 const find = id => state.custom.find(x=>x.id===id) ?? exercises.find(x=>x.id===id) ?? previousExercises.find(x=>x.id===id);
 const date = () => el("date").value || localDate(today);
-const plan = () => state.plans[date()] || [];
+const plan = (day=date()) => state.plans[day] || [];
 const basePoints = 5, baseSlots = 6, bonusSlots = 4;
 const actionBonus = exercise => Math.min(15,exercise.bonus);
 const receiptBase = item => item.base ?? (item.completed===false ? 0 : basePoints);
@@ -68,10 +68,10 @@ function rewardIdentity(id) {
   if(!card)return id;
   return exercises.find(x=>x.id===id || sameName(x,card.name))?.id ?? id;
 }
-function dailyBudget() {
+function dailyBudget(day=date()) {
   const completed=new Set();
   let basePaid=0, bonuses=0;
-  for(const receipt of savedOn(date())){
+  for(const receipt of savedOn(day)){
     for(const item of receipt.items){
       if(item.completed===false)continue;
       completed.add(rewardIdentity(item.id));
@@ -81,10 +81,10 @@ function dailyBudget() {
   }
   return {completed,basePaid,bonuses};
 }
-function bonusIds(budget=dailyBudget()) {
-  if(date()<currentDay())return [];
+function bonusIds(budget=dailyBudget(), entries=plan(), day=date()) {
+  if(day<currentDay())return [];
   const seen=new Set(budget.completed), ids=[];
-  for(const item of plan()){
+  for(const item of entries){
     if(ids.length+budget.bonuses>=bonusSlots)break;
     const identity=rewardIdentity(item.id);
     if(seen.has(identity))continue;
@@ -92,6 +92,9 @@ function bonusIds(budget=dailyBudget()) {
     ids.push(item.id);
   }
   return ids;
+}
+function exerciseArt(exercise) {
+  return exercise?.kind === "有氧" ? "aerobic" : exerciseArtByPart[exercise?.parts?.[0]] ?? "full";
 }
 function routeFromHash() {
   const [name,value]=location.hash.slice(1).split("/");
@@ -211,8 +214,7 @@ function renderCards() {
     icon.setAttribute("aria-hidden","true");
     const cardContent=node("span","","card-content");
     const thumbnail=node("img","","exercise-art");
-    const artType=x.kind==="有氧" ? "aerobic" : exerciseArtByPart[x.parts[0]] ?? "full";
-    thumbnail.src="assets/exercises/"+artType+".webp";
+    thumbnail.src="assets/exercises/"+exerciseArt(x)+".webp";
     thumbnail.alt="";
     thumbnail.width=38;
     thumbnail.height=38;
@@ -235,6 +237,12 @@ function metricFields(x) {
   if(x.minutes&&!["squat","wallPush","kneePush","curl","bridge","calfRaise","kneeRaise","deadBug"].includes(x.id))return ["分钟"];
   return ["组","次／组","kg"];
 }
+const hasSummaryValues = item => Object.values(item.values ?? {}).some(value => value !== "" && value != null);
+const hasTrainingData = item => Boolean(item.sets?.length || hasSummaryValues(item));
+function updateSaveAvailability() {
+  el("save").disabled = date()>currentDay() || !plan().some(item => item.done || hasTrainingData(item));
+}
+
 function renderPlan() {
   renderWeek();
   renderPickedActions();
@@ -246,7 +254,7 @@ function renderPlan() {
   el("session-start").textContent=date()>currentDay() ? "查看训练安排" : !el("log-mode").hidden || date()<currentDay() ? "填写训练记录" : done ? "继续记录训练" : "开始训练";
   const postTraining=!el("log-mode").hidden;
   el("session-hint").hidden=!number || date()>currentDay();
-  el("session-hint").textContent=postTraining ? "填写实际训练数据，确认后保存。" : "每练完一个动作，勾选它前面的方框。";
+  el("session-hint").textContent=postTraining ? "填写实际训练数据，确认后保存。" : "记下第一组会自动勾选。只填汇总时，练完请勾选。";
   el("save").textContent=date()>currentDay() ? "训练当天可结算" : !postTraining && done && date()===currentDay() ? "结束训练，查看结算" : "保存训练记录";
   el("selected-count").textContent=number;
   el("hero-status").textContent=number ? postTraining ? "已选 "+number+" 项 · 待保存" : "已完成 "+done+" / "+number+" 项" : "";
@@ -262,7 +270,13 @@ function renderPlan() {
   for(const item of plan()){
     const x=find(item.id),row=node("div","","item"),head=node("div","","item-head");
     const label=node("label"),check=node("input");check.type="checkbox";check.checked=item.done;check.dataset.done=x.id;
-    check.onchange=()=>change(()=>{const i=plan().find(y=>y.id===x.id);if(i)i.done=check.checked;});
+    check.onchange=()=>{
+      const day=date(), checked=check.checked;
+      change(()=>{
+        const entry=plan(day).find(item=>item.id===x.id);
+        if(entry){entry.done=checked;delete entry.autoDone;}
+      });
+    };
     label.append(check,document.createTextNode(" "+x.name));
     const remove=node("button","移除");remove.setAttribute("aria-label","移除"+x.name);remove.onclick=()=>toggle(x.id,true);
     row.classList.toggle("done",item.done);
@@ -280,6 +294,7 @@ function renderPlan() {
           if(entry){
             entry.values[unit]=value;
             localStorage.setItem(key,JSON.stringify(state));
+            if(view==="plan" && day===date())updateSaveAvailability();
             if(!input.isConnected && day===date()){
               const replacement=el("list").querySelector('[aria-label="'+CSS.escape(input.getAttribute("aria-label"))+'"]');
               if(replacement && replacement!==document.activeElement)replacement.value=value;
@@ -302,35 +317,50 @@ function renderPlan() {
     list.append(row);
   }
   el("partial-note").hidden=!plan().some(x=>x.sets?.length && !x.done);
-  el("save").disabled=date()>currentDay() || !plan().some(x=>x.done || x.sets?.length);
+  updateSaveAvailability();
   el("duration-label").hidden=!plan().length;
   if(document.activeElement!==el("elapsed"))el("elapsed").value=state.durations?.[date()]??"";
 }
+const paidTrainingPoints = record => record.paidTotal ?? (record.claimed ? record.total : 0);
+const dueTrainingPoints = record => record.total - paidTrainingPoints(record);
+const canCompleteReceipt = record => record.date===currentDay() && record.rewardEligible!==false &&
+  record.items.some(item => item.completed===false && hasTrainingData(item));
+
 function recordResult(){
   const r=state.records.find(x=>x.id===activeRecord);
   if(!r){openView("history");return;}
   const partial=r.items.filter(item=>item.completed===false).length;
-  el("summary").textContent="完成 "+(r.items.length-partial)+" / "+r.planned+" 项"+(partial?" · "+partial+" 项保存了部分进度":"")+(r.minutes?" · "+r.minutes+" 分钟":"");
+  el("summary").textContent="已完成 "+(r.items.length-partial)+" 项"+(partial?" · "+partial+" 项仅保存进度":"")+(r.minutes?" · "+r.minutes+" 分钟":"");
+  el("complete-receipt").hidden=!canCompleteReceipt(r);
   const dest=el("breakdown");dest.replaceChildren();
   for(const item of r.items){
-    const vals=item.sets?.length ? item.sets.length+" 组" : Object.entries(item.values).filter(([,v])=>v!=="").map(([k,v])=>v+" "+k).join(" · ");
-    const line=node("div","","line receipt"), info=node("div");
+    const vals=item.sets?.length ? item.sets.length+" 组" : Object.entries(item.values ?? {}).filter(([,v])=>v!=="" && v!=null).map(([k,v])=>v+" "+k).join(" · ");
+    const line=node("div","","line receipt"), info=node("div","","receipt-info"), icon=node("img","","receipt-art");
+    const exercise=find(item.id);
+    icon.src="assets/exercises/"+exerciseArt(exercise)+".webp";
+    icon.alt="";
+    icon.width=32;icon.height=32;
     const complete=item.completed!==false;
-    const base=receiptBase(item), points=base+item.extra;
-    info.append(node("strong",find(item.id).name),node("small",[vals,base?"基础 +"+base:complete?"已完成":"部分进度已保存",item.extra?"额外 +"+item.extra:""].filter(Boolean).join(" · ")));
+    const base=receiptBase(item), points=base+(item.extra ?? 0);
+    info.append(node("strong",exercise?.name ?? "训练动作"),node("small",[vals,base?"基础 +"+base:complete?"已完成":"仅保存进度",item.extra?"额外 +"+item.extra:""].filter(Boolean).join(" · ")));
     if(item.sets?.length){
       const details=node("details","","set-receipt"), rows=node("ol");
       rows.append(...item.sets.map(set=>node("li",setLabel(set))));
       details.append(node("summary","逐组明细"),rows);info.append(details);
     }
-    line.append(info,node("b",points?"+"+points+" 分":"已记录"));dest.append(line);
+    line.append(icon,info,node("b",points?"+"+points+" 分":"未计分",points?"":"receipt-unscored"));dest.append(line);
   }
-  el("total").textContent=(r.total===0?"训练进度已存档":(r.claimed?"已到账 ":"待领取 ")+r.total+" 积分")+" · "+r.date;
-  el("claim").textContent="领取 "+r.total+" 积分";
-  el("claim").hidden=r.claimed;el("visit").hidden=!r.claimed;
+  const paid=paidTrainingPoints(r), due=dueTrainingPoints(r);
+  const pointsText=due ? "待领取" : paid ? "已到账" : "本次获得";
+  el("receipt-stamp").hidden=!r.total;
+  const total=el("total");
+  total.replaceChildren(document.createTextNode(pointsText+" "),node("strong",String(due || paid)),document.createTextNode(" 积分"));
+  if (due && paid) total.append(node("small","已到账 "+paid+" 积分"));
+  el("claim").textContent="领取 "+due+" 积分";
+  el("claim").hidden=!due;el("visit").hidden=Boolean(due);
   const balance=el("result-balance");
   balance.hidden=!Number.isFinite(r.balanceBeforeClaim);
-  balance.textContent=balance.hidden ? "" : "领取时余额 "+r.balanceBeforeClaim+" → "+(r.balanceBeforeClaim+r.total)+" 积分";
+  balance.textContent=balance.hidden ? "" : "领取时余额 "+r.balanceBeforeClaim+" → "+(r.balanceAfterClaim ?? r.balanceBeforeClaim+paid)+" 积分";
   const daily=el("daily-link");
   const dailyRewardReady=r.claimed && rewardRecords(r.date).length>0 && !state.dailyClaims?.[r.date];
   daily.textContent=dailyRewardReady ? "去领首次训练奖励 · 10 积分" : "查看每日任务";
@@ -366,40 +396,100 @@ function render(){
   if(view==="companion")renderCompanion();
   if(view==="adventure")renderAdventure();
 }
-el("save").onclick=async()=>{
-  let recordId;
+function scoreTrainingItems(entries,budget,bonus,rewardEligible) {
+  return entries.map(item=>{
+    const identity=rewardIdentity(item.id);
+    const first=rewardEligible && item.done && !budget.completed.has(identity);
+    const base=first && budget.basePaid<basePoints*baseSlots ? basePoints : 0;
+    const extra=first && bonus.includes(item.id) ? actionBonus(find(item.id)) : 0;
+    if(item.done)budget.completed.add(identity);
+    budget.basePaid+=base;
+    const recorded={...item,completed:Boolean(item.done),base,extra};
+    delete recorded.autoDone;
+    return recorded;
+  });
+}
+
+const saveConfirm = el("save-confirm");
+let shownSummary = null;
+async function saveTraining(choice,previous) {
+  const day=previous?.day ?? date();
+  if(view!=="plan" || date()!==day || !el("elapsed").reportValidity()) return;
+  let recordId, prompt;
   const saved=await change(()=>{
-    if(date()>localDate(new Date()))return "未来的训练计划已保存，完成后再来记录。";
-    if(!el("elapsed").checkValidity()){el("elapsed").reportValidity();return;}
-    const chosen=plan().filter(x=>x.done || x.sets?.length);if(!chosen.length)return;
-    const rewardEligible=date()===currentDay();
-    const budget=dailyBudget(), bonus=bonusIds(budget);
-    const items=chosen.map(x=>{
-      const identity=rewardIdentity(x.id);
-      const first=rewardEligible && x.done && !budget.completed.has(identity);
-      const base=first && budget.basePaid<basePoints*baseSlots ? basePoints : 0;
-      const extra=first && bonus.includes(x.id) ? actionBonus(find(x.id)) : 0;
-      if(x.done)budget.completed.add(identity);
-      budget.basePaid+=base;
-      return {...x,completed:x.done,base,extra};
-    });
+    if(day>currentDay())return "未来的训练计划已保存，完成后再来记录。";
+    const entries=plan(day), chosen=entries.filter(item=>item.done || hasTrainingData(item));
+    if(!chosen.length)return;
+    const summaries=chosen.filter(item=>!item.done && !item.sets?.length);
+    const signature=JSON.stringify(summaries.map(item=>[item.id,item.values]));
+    if(summaries.length && (!previous || previous.signature!==signature)){
+      prompt={day,signature,count:summaries.length};
+      return;
+    }
+    if(choice==="complete")for(const item of summaries)item.done=true;
+    const rewardEligible=day===currentDay(), budget=dailyBudget(day);
+    const items=scoreTrainingItems(chosen,budget,bonusIds(budget,entries,day),rewardEligible);
     const total=items.reduce((sum,x)=>sum+x.base+x.extra,0);
-    const r={id:crypto.randomUUID(),date:date(),minutes:state.durations?.[date()]??"",planned:plan().length,items,total,rewardEligible,claimed:total===0};
-    if(state.durations)delete state.durations[date()];
-    state.records.push(r);state.plans[date()]=plan().filter(x=>!chosen.includes(x));
+    const r={id:crypto.randomUUID(),date:day,minutes:state.durations?.[day]??"",planned:entries.length,items,total,rewardEligible,claimed:total===0};
+    if(state.durations)delete state.durations[day];
+    state.records.push(r);state.plans[day]=entries.filter(item=>!chosen.includes(item));
     applyAdventureTraining(r);
     recordId=r.id;
   });
-  if(saved && recordId){activeRecord=recordId;openView("result");}
+  if(!saved)return;
+  if(recordId){notify("");activeRecord=recordId;openView("result");return;}
+  if(prompt && view==="plan" && date()===day){
+    notify("");
+    shownSummary=prompt;
+    el("save-confirm-note").textContent="有 "+prompt.count+" 项填写了汇总数据，还没勾选完成。只保存进度会保留填写的数据。";
+    if(!saveConfirm.open)saveConfirm.showModal();
+  }
+}
+el("save").onclick=()=>saveTraining();
+function confirmTrainingSave(choice) {
+  const prompt=shownSummary;
+  if(!saveConfirm.open || !prompt)return;
+  shownSummary=null;
+  saveConfirm.close();
+  saveTraining(choice,prompt);
+}
+el("confirm-done").onclick=()=>confirmTrainingSave("complete");
+el("confirm-progress").onclick=()=>confirmTrainingSave("progress");
+el("confirm-back").onclick=()=>saveConfirm.close();
+el("complete-receipt").onclick=async()=>{
+  const id=activeRecord;
+  const saved=await change(()=>{
+    const receipt=state.records.find(record=>record.id===id);
+    if(!receipt || !canCompleteReceipt(receipt))return;
+    const pending=receipt.items.filter(item=>item.completed===false && hasTrainingData(item));
+    const budget=dailyBudget(receipt.date);
+    const scored=scoreTrainingItems(pending.map(item=>({...item,done:true})),budget,bonusIds(budget,pending,receipt.date),true);
+    for(const [index,item] of pending.entries())Object.assign(item,scored[index]);
+    const earned=scored.reduce((sum,item)=>sum+item.base+item.extra,0);
+    if(earned){
+      receipt.paidTotal=paidTrainingPoints(receipt);
+      receipt.total+=earned;
+      receipt.claimed=false;
+    }
+    applyAdventureTraining(receipt);
+    return earned ? "已标为完成，可领取 "+earned+" 积分。" : "已标为完成。";
+  });
+  if(saved && view==="result" && activeRecord===id && el("complete-receipt").hidden){
+    (el("claim").hidden ? el("daily-link") : el("claim")).focus();
+  }
 };
 el("claim").onclick=async()=>{
   const id=activeRecord;
   const saved=await change(()=>{
     const record=state.records.find(x=>x.id===id);
     if(!record || record.claimed)return;
+    const due=dueTrainingPoints(record);
+    if(due<=0)return;
     record.balanceBeforeClaim=state.balance;
     record.claimed=true;
-    state.balance+=record.total;
+    record.paidTotal=record.total;
+    state.balance+=due;
+    record.balanceAfterClaim=state.balance;
     return "奖励已到账";
   });
   if(saved && view==="result" && activeRecord===id && el("claim").hidden)el("daily-link").focus();

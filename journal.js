@@ -4,7 +4,8 @@ const weekdays = ["一","二","三","四","五","六","日"];
 const currentDay = () => localDate(new Date());
 function dayDate(key) { return new Date(key+"T12:00:00"); }
 function savedOn(key) { return state.records.filter(record => record.date === key); }
-function rewardRecords(key) { return savedOn(key).filter(record => record.rewardEligible !== false); }
+function hasCompletedAction(record) { return record.items.some(item => item.completed !== false); }
+function rewardRecords(key) { return savedOn(key).filter(record => record.rewardEligible !== false && hasCompletedAction(record)); }
 
 function pendingTraining(day) {
   return savedOn(day).find(record => !record.claimed && record.total>0);

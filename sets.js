@@ -47,7 +47,7 @@ function openSetEditor(id) {
   setSession={exercise:id,day:date(),editing:null};
   const entry=sessionEntry(setSession);
   el("set-heading").textContent=find(id).name;
-  const hasSummary=Object.values(entry.values).some(value=>value!=="");
+  const hasSummary=hasSummaryValues(entry);
   el("set-note").textContent=!entry.sets?.length && hasSummary ? "记下第一组后，本次结算会采用逐组明细。" : "";
   fillSetForm();
   setDialog.showModal();
@@ -70,14 +70,24 @@ async function writeSet(action,previous) {
       }
       if(action==="remove"){
         sets.splice(index,1);
-        feedback="已撤销第 "+(index+1)+" 组";
+        const undoCompletion = !sets.length && entry.autoDone;
+        if (undoCompletion) {
+          entry.done = false;
+          delete entry.autoDone;
+        }
+        feedback=undoCompletion ? "已撤销最后一组和自动勾选。" : "已撤销第 "+(index+1)+" 组";
       }else{
         sets[index]={id:previous.id,reps,weight};
         feedback="已保存第 "+(index+1)+" 组";
       }
     }else{
+      const autoComplete = !sets.length && !entry.done;
       sets.push({id:crypto.randomUUID(),reps,weight});
-      feedback="已记 "+sets.length+" 组，下一组沿用本组数据。";
+      if (autoComplete) {
+        entry.done = true;
+        entry.autoDone = true;
+      }
+      feedback=autoComplete ? "已记第 1 组，并标为完成。" : "已记 "+sets.length+" 组，下一组沿用本组数据。";
     }
   });
   session.busy=false;
