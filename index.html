@@ -104,9 +104,17 @@
             <div id="picked-actions"></div>
             <button id="session-start" class="primary" hidden>开始训练</button>
           </section>
-          <div class="section-head"><h2>动作库 <small id="match-count"></small></h2><button id="new-exercise" type="button"><span aria-hidden="true">＋</span> 自建动作</button></div>
+          <div class="section-head">
+            <h2 id="library-heading" tabindex="-1">动作库</h2>
+            <small id="match-count" role="status"></small>
+            <button id="clear-filters" type="button" hidden>清除筛选</button>
+            <button id="new-exercise" type="button"><span aria-hidden="true">＋</span> 自建动作</button>
+          </div>
           <div class="filters">
-            <input type="search" id="search" placeholder="搜索动作" aria-label="搜索动作名称">
+            <div class="exercise-search">
+              <input type="search" id="search" placeholder="搜索动作" aria-label="搜索动作名称">
+              <button id="clear-search" type="button" aria-label="清除搜索" hidden><span aria-hidden="true">×</span></button>
+            </div>
             <button type="button" id="env" class="filter-toggle" value="全部环境" data-label="训练环境" aria-label="训练环境，全部环境" aria-controls="filter-options" aria-expanded="false">全部环境</button>
             <button type="button" id="part" class="filter-toggle" value="全部部位" data-label="部位或类型" aria-label="部位或类型，全部部位" aria-controls="filter-options" aria-expanded="false">全部部位</button>
             <div id="filter-options" role="group" hidden></div>

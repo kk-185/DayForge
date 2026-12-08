@@ -94,12 +94,22 @@ main{padding-top:23px;padding-bottom:76px}
 #picked-actions button span:first-child {overflow-wrap:anywhere}
 #picked-actions button span:last-child {font-size:17px; line-height:1; color:var(--green)}
 .library {container-type:inline-size}
-.library > .section-head {margin-bottom:16px}
+.library > .section-head {justify-content:flex-start; flex-wrap:wrap; margin-bottom:16px}
+#match-count {color:var(--muted)}
+#new-exercise {margin-inline-start:auto}
+#clear-filters {min-height:44px; padding-inline:10px; font-size:13px; color:var(--green)}
 .filters {
   display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:12px;
   margin-bottom:14px;
 }
 .filters input,.filter-toggle {min-width:0; min-height:44px; padding:9px 12px; font-size:15px; background:#f8f8f2}
+.exercise-search {position:relative; min-width:0}
+.exercise-search input {width:100%; padding-inline-end:48px}
+.exercise-search input::-webkit-search-cancel-button {display:none}
+#clear-search {
+  position:absolute; inset-block:0; inset-inline-end:0; width:44px; min-height:44px;
+  padding:0; background:transparent; border:0; font-size:22px; color:var(--green);
+}
 .filter-toggle {display:flex; align-items:center; justify-content:space-between; gap:14px}
 .filter-toggle::after {margin-inline:2px}
 .filters .filter-toggle[aria-expanded=true],.filters .filter-toggle.active {background:#edf2e7; border-color:#81947c; color:var(--forest)}
@@ -108,7 +118,8 @@ main{padding-top:23px;padding-bottom:76px}
 #filter-options button[aria-pressed=true] {background:var(--green); border-color:var(--green); color:white}
 @container (max-width:34rem) {
   .filters {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .filters input {grid-column:1/-1; font-size:16px}
+  .exercise-search {grid-column:1/-1}
+  .exercise-search input {font-size:16px}
 }
 #cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-height:clamp(280px,42vh,460px);overflow:auto;padding:6px;scrollbar-width:thin;scrollbar-color:#c4bfab transparent}
 .card {

@@ -195,8 +195,10 @@ function renderPickedActions() {
 const exerciseArtByPart = {
   肩部:"shoulder", 背部:"back", 胸部:"chest", 核心:"core", 手臂:"arms", 腿部:"legs", 全身:"full"
 };
+let featuredExercise = "";
 function renderCards() {
-  const q=normalize(el("search").value),env=el("env").value,part=el("part").value;
+  const search=el("search").value,q=normalize(search),env=el("env").value,part=el("part").value;
+  const filtered=Boolean(search) || env!=="全部环境" || part!=="全部部位";
   const grid=el("cards"),previous=grid.scrollTop;
   const focused=document.activeElement?.dataset.exercise;
   const budget=dailyBudget();
@@ -205,6 +207,8 @@ function renderCards() {
     const inPart=part==="全部部位" || x.parts.includes(part) || (part==="有氧" && x.kind==="有氧") || (part==="自定义" && state.custom.some(card=>card.id===x.id));
     return inPart && (env==="全部环境" || x.env.includes(env)) && matches(x,q);
   });
+  const featuredIndex=visible.findIndex(x=>x.id===featuredExercise);
+  if(featuredIndex>0)visible.unshift(...visible.splice(featuredIndex,1));
   for(const x of visible){
     const added=plan().some(i=>i.id===x.id), b=node("button","","card");
     const canEarn=date()>=currentDay() && budget.bonuses<bonusSlots && !budget.completed.has(rewardIdentity(x.id));
@@ -227,8 +231,13 @@ function renderCards() {
     b.title=canEarn ? "进入每日前四个奖励名额且完成时，额外获得 "+actionBonus(x)+" 积分" : x.name;
     b.onclick=()=>toggle(x.id);grid.append(b);
   }
-  el("match-count").textContent=visible.length;
-  if(!visible.length)grid.append(node("p","未找到动作"));
+  el("match-count").textContent=filtered ? "已筛选 · 共 "+visible.length+" 项" : visible.length;
+  el("clear-filters").hidden=!filtered;
+  el("clear-search").hidden=!search;
+  if(!visible.length){
+    const outdoor=env==="户外" && !exercises.some(x=>x.env.includes("户外"));
+    grid.append(node("p",outdoor ? "没有符合当前筛选的动作。默认动作都在健身房完成，户外可以自建动作。" : "未找到动作"));
+  }
   grid.scrollTop=previous;
   if(focused)grid.querySelector('[data-exercise="'+CSS.escape(focused)+'"]')?.focus({preventScroll:true});
 }
@@ -245,10 +254,15 @@ function updateSaveAvailability() {
 }
 
 function renderPlan() {
+  const list=el("list"), day=date(), sameDay=list.dataset.day===day;
+  const scrollTop=sameDay ? list.scrollTop : 0;
+  const focused=sameDay && list.contains(document.activeElement) ? document.activeElement : null;
+  const focusedExercise=focused?.closest("[data-session-exercise]")?.dataset.sessionExercise;
+  const focusedControl=focused?.dataset.sessionControl;
+  const rows=document.createDocumentFragment();
   renderWeek();
   renderPickedActions();
   renderCards();
-  const list=el("list");list.replaceChildren();
   const budget=dailyBudget(), eligible=bonusIds(budget);
   const used=budget.bonuses, number=plan().length, done=plan().filter(x=>x.done).length;
   el("session-start").hidden=!number;
@@ -266,11 +280,13 @@ function renderPlan() {
     const empty=node("div","","session-empty");
     const choose=node("button","去选动作");
     choose.onclick=()=>{showPanel("library");el("search").focus();};
-    empty.append(choose);list.append(empty);
+    empty.append(choose);rows.append(empty);
   }
   for(const item of plan()){
     const x=find(item.id),row=node("div","","item"),head=node("div","","item-head");
+    row.dataset.sessionExercise=x.id;
     const label=node("label"),check=node("input");check.type="checkbox";check.checked=item.done;check.dataset.done=x.id;
+    check.dataset.sessionControl="complete";
     check.onchange=()=>{
       const day=date(), checked=check.checked;
       change(()=>{
@@ -280,11 +296,13 @@ function renderPlan() {
     };
     label.append(check,document.createTextNode(" "+x.name));
     const remove=node("button","移除");remove.setAttribute("aria-label","移除"+x.name);remove.onclick=()=>toggle(x.id,true);
+    remove.dataset.sessionControl="remove";
     row.classList.toggle("done",item.done);
     head.append(label,remove);row.append(head,node("small",eligible.includes(x.id)?"+"+actionBonus(x)+" 积分":"常规记录"));
     const fields=node("div","","metric");
     for(const unit of metricFields(x)){
       const l=node("label"),input=node("input");input.type="number";input.min="0";input.step=["组","次／组"].includes(unit)?"1":"any";
+      input.dataset.sessionControl="metric-"+unit;
       input.value=item.values[unit]??"";input.setAttribute("aria-label",x.name+" "+unit);
       input.oninput=()=>{
         if(!input.checkValidity()){input.reportValidity();return;}
@@ -310,17 +328,25 @@ function renderPlan() {
     if(metricFields(x).includes("次／组")) {
       const button=node("button",item.sets?.length ? "查看 "+item.sets.length+" 组" : "逐组记录","set-entry");
       button.dataset.sets=x.id;
+      button.dataset.sessionControl="sets";
       button.disabled=date()>localDate(new Date());
       button.setAttribute("aria-label",x.name+"，"+button.textContent);
       button.onclick=()=>openSetEditor(x.id);
       row.append(button);
     }
-    list.append(row);
+    rows.append(row);
   }
+  list.replaceChildren(rows);
+  list.dataset.day=day;
   el("partial-note").hidden=!plan().some(x=>x.sets?.length && !x.done);
   updateSaveAvailability();
   el("duration-label").hidden=!plan().length;
   if(document.activeElement!==el("elapsed"))el("elapsed").value=state.durations?.[date()]??"";
+  list.scrollTop=scrollTop;
+  if(focusedExercise && focusedControl){
+    const row=list.querySelector('[data-session-exercise="'+CSS.escape(focusedExercise)+'"]');
+    row?.querySelector('[data-session-control="'+CSS.escape(focusedControl)+'"]')?.focus({preventScroll:true});
+  }
 }
 const paidTrainingPoints = record => record.paidTotal ?? (record.claimed ? record.total : 0);
 const dueTrainingPoints = record => record.total - paidTrainingPoints(record);
@@ -533,6 +559,21 @@ function closeFilter(returnFocus=false) {
   filterPanel.hidden=true;
   if(returnFocus)trigger.focus({preventScroll:true});
 }
+function resetLibraryFilters() {
+  closeFilter();
+  for(const [id,choices] of Object.entries(filterChoices))setFilter(el(id),choices[0]);
+  el("search").value="";
+}
+el("clear-filters").onclick=()=>{
+  resetLibraryFilters();
+  renderCards();
+  el("library-heading").focus({preventScroll:true});
+};
+el("clear-search").onclick=()=>{
+  el("search").value="";
+  renderCards();
+  el("search").focus({preventScroll:true});
+};
 function toggleFilter(trigger) {
   const wasOpen=openFilter===trigger;
   closeFilter();
@@ -600,7 +641,7 @@ el("custom").onsubmit=async e=>{
   if(!name){input.setCustomValidity("请输入动作名称");input.reportValidity();return;}
   const kind=el("custom").elements.namedItem("kind").value, part=editorPart.value;
   let card;
-  await change(()=>{
+  const saved=await change(()=>{
     card=catalog().find(x=>sameName(x,name));
     if(card)return "已有同名动作";
     const previous=previousExercises.find(x=>sameName(x,name));
@@ -608,12 +649,14 @@ el("custom").onsubmit=async e=>{
     state.custom.push(card);
     return "卡片已保存";
   });
-  if(!card || !catalog().some(x=>x.id===card.id))return;
-  for(const [id,choices] of Object.entries(filterChoices))setFilter(el(id),choices[0]);
-  el("search").value=card.name;
+  if(!saved || !card)return;
+  resetLibraryFilters();
+  featuredExercise=card.id;
   editor.close();
   renderCards();
-  el("cards").querySelector('[data-exercise="'+CSS.escape(card.id)+'"]')?.focus();
+  const firstCard=el("cards").firstElementChild;
+  firstCard?.focus({preventScroll:true});
+  firstCard?.scrollIntoView({block:"nearest"});
 };
 el("date").onchange=renderPlan;el("search").oninput=renderCards;
 el("period").onchange=renderHistory;document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>openView(b.dataset.view));
