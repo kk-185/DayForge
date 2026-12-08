@@ -112,6 +112,9 @@
   @keyframes battle-turn-in {from {opacity:0;transform:translateY(4px)} to {opacity:1;transform:translateY(0)}}
 }
 .encounter-actions {display:flex;flex-wrap:wrap;gap:8px}
+.encounter-dew {display:flex;align-items:center;gap:10px;margin-top:12px;min-height:44px;cursor:pointer}
+.encounter-dew input {width:20px;height:20px;flex:none;accent-color:#465440}
+.encounter-dew small {display:block}
 .encounter-actions:not(:has(button:not([hidden]))) {display:none}
 .encounter-actions button {margin-top:16px;min-height:44px;min-width:124px}
 .adventure-aside {display:grid;gap:18px}

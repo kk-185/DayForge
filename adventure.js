@@ -11,15 +11,30 @@ const encounters = [
 const adventureRulesVersion = 1;
 const adventureMinimumDamage = 8;
 const travelerMaxBattleHp = 2;
+const travelerBreakthroughs = [
+  {level:3, boss:"gate", runes:1, nextCap:5},
+  {level:5, boss:"ridge", runes:2, nextCap:7}
+];
 const adventureTurnLimit = 6;
 let returnToAdventure = false;
 let replayBattleDay = "";
 
+function breakthroughTier() {
+  return state.traveler?.breakthrough ?? 0;
+}
+
+function travelerLevelCap() {
+  return travelerBreakthroughs[breakthroughTier()-1]?.nextCap ?? 3;
+}
+
 function adventurePower(upgradeTarget) {
   const increase = target => forgeLevel(target)+(upgradeTarget===target ? 1 : 0);
+  const equipment=equippedItems();
   return {
     level:Math.floor(Math.max(0,increase("traveler")-1)/2),
-    equipment:Math.min(2,equippedItems().reduce((sum,id)=>sum+increase(id),0))
+    equipment:equipment.includes("wrap") ? Math.min(equipmentEffectLevelCap,increase("wrap"))+1 : 0,
+    cloakBlocks:equipment.includes("cloak") ? (increase("cloak")>=equipmentEffectLevelCap ? 2 : 1) : 0,
+    maxHp:travelerMaxBattleHp+breakthroughTier()
   };
 }
 
@@ -62,8 +77,10 @@ function adventureMoves(records) {
   return {moves,recordIds};
 }
 
-function resolveAdventureBattle(encounter,hp,moves,power) {
-  let bossHp=hp, travelerHp=travelerMaxBattleHp, shields=0;
+function resolveAdventureBattle(encounter,hp,moves,power,useDew=false) {
+  const travelerMaxHp=power.maxHp ?? travelerMaxBattleHp;
+  const dewBonus=Number(useDew);
+  let bossHp=hp, travelerHp=travelerMaxHp, shields=0, cloakBlocks=power.cloakBlocks ?? 0;
   const turns=[];
   for (const [index,item] of moves.entries()) {
     const exercise=find(item.id), parts=exercise?.parts ?? [];
@@ -75,17 +92,18 @@ function resolveAdventureBattle(encounter,hp,moves,power) {
     const weaknessBonus=encounter.weakness.some(part=>part==="有氧" ? aerobic : parts.includes(part)) ? 2 : 0;
     const levelBonus=power.level, equipmentBonus=index===0 ? power.equipment : 0;
     const fatigue=travelerHp===0;
-    const rawDamage=base+setsBonus+weaknessBonus+levelBonus+equipmentBonus;
+    const rawDamage=base+setsBonus+weaknessBonus+levelBonus+equipmentBonus+dewBonus;
     const damage=Math.min(bossHp,fatigue ? Math.max(1,Math.floor(rawDamage/2)) : rawDamage);
     bossHp-=damage;
     if (core) shields++;
     let retaliation="";
     if (bossHp && encounter.counterEvery && (index+1)%encounter.counterEvery===0) {
       if (shields) {shields--;retaliation="shield";}
+      else if (cloakBlocks) {cloakBlocks--;retaliation="cloak";}
       else if (travelerHp) {travelerHp--;retaliation="hit";}
     }
     turns.push({type:"attack",id:item.id,name:exercise?.name ?? "训练动作",damage,base,setsBonus,weaknessBonus,
-      levelBonus,equipmentBonus,shieldGained:core,retaliation,fatigue,bossHp,travelerHp});
+      levelBonus,equipmentBonus,dewBonus,shieldGained:core,retaliation,fatigue,bossHp,travelerHp});
     if (!bossHp) break;
   }
   if (turns.length && bossHp && hp-bossHp<adventureMinimumDamage) {
@@ -93,7 +111,7 @@ function resolveAdventureBattle(encounter,hp,moves,power) {
     bossHp-=damage;
     turns.push({type:"floor",damage,bossHp,travelerHp});
   }
-  return {turns,damage:hp-bossHp,hp:bossHp,travelerHp,maxHp:encounter.hp};
+  return {turns,damage:hp-bossHp,hp:bossHp,travelerHp,travelerMaxHp,maxHp:encounter.hp};
 }
 
 // Saving an eligible workout enrolls today's challenge. Only the battle transaction changes HP.
@@ -109,15 +127,16 @@ function queueAdventureDay(day) {
   (adventure.pending ||= {})[day]={encounterId:encounter.id,power:adventurePower()};
 }
 
-function settleAdventureDay(day, backfilled) {
+function settleAdventureDay(day, backfilled, useDew=false) {
   const adventure=state.adventure, encounter=activeEncounter(adventure);
   const entry=adventure?.pending?.[day];
   if (!state.traveler || !entry || !encounter || entry.encounterId!==encounter.id || adventure.attacks[day]) return;
   const run=adventure.runs[encounter.id];
   if (!run.hp) return;
   const {moves,recordIds}=adventureMoves(rewardRecords(day));
-  if (!moves.length) return;
-  const battle=resolveAdventureBattle(encounter,run.hp,moves,backfilled ? entry.power : adventurePower());
+  if (!moves.length || (useDew && owned("dew")<1)) return;
+  const battle=resolveAdventureBattle(encounter,run.hp,moves,backfilled ? entry.power : adventurePower(),useDew);
+  if (useDew) putInBag("dew",-1);
   run.hp=battle.hp;
   adventure.attacks[day]={...battle,encounterId:encounter.id,recordIds,backfilled};
   delete adventure.pending[day];
@@ -140,9 +159,13 @@ function settlePreviousAdventure(today) {
   return result;
 }
 
-function backfillMessage(day) {
+function adventureDate(day) {
   const date=dayDate(day);
-  return "已补结算 "+(date.getMonth()+1)+" 月 "+date.getDate()+" 日的出战";
+  return (date.getMonth()+1)+" 月 "+date.getDate()+" 日";
+}
+
+function backfillMessage(day) {
+  return "已补结算 "+adventureDate(day)+"的出战";
 }
 
 function prepareAdventure() {
@@ -164,15 +187,16 @@ function prepareAdventure() {
   });
 }
 
-function fightToday() {
+function fightToday(useDew) {
   return change(()=>{
     const today=currentDay();
     migrateAdventure();
     const previous=settlePreviousAdventure(today);
     if (rewardRecords(today).length && !state.adventure?.pending?.[today]) queueAdventureDay(today);
-    const battle=settleAdventureDay(today,false);
+    const battle=settleAdventureDay(today,false,useDew);
     if (battle) return (previous ? backfillMessage(previous.day)+"。今日" : "")+"出战已结算 · 造成 "+battle.damage+" 点伤害";
     if (previous) return backfillMessage(previous.day)+" · 造成 "+previous.damage+" 点伤害";
+    if (useDew && !state.adventure?.attacks[today] && !owned("dew")) return "晨露精华库存已更新，请重新选择。";
   });
 }
 
@@ -211,7 +235,7 @@ function renderBattleReport(entry, play=false) {
   el("battle-report").hidden=!entry;
   if (!entry) return;
   const [day,battle]=entry;
-  el("battle-report-date").textContent=(battle.backfilled ? backfillMessage(day) : day)+" · 造成 "+battle.damage+" 点伤害";
+  el("battle-report-date").textContent=(battle.backfilled ? backfillMessage(day) : adventureDate(day))+" · 造成 "+battle.damage+" 点伤害";
   const rows=battle.turns.map((turn,index)=>{
     const row=node("li","","battle-turn");
     row.style.setProperty("--turn-index",String(index));
@@ -221,9 +245,11 @@ function renderBattleReport(entry, play=false) {
     const details=floor ? ["补足有效出战的保底伤害"] : [
       "基础 "+turn.base,turn.setsBonus ? "组数 +"+turn.setsBonus : "",
       turn.weaknessBonus ? "弱点 +"+turn.weaknessBonus : "",turn.levelBonus ? "等级 +"+turn.levelBonus : "",
-      turn.equipmentBonus ? "装备 +"+turn.equipmentBonus : "",turn.fatigue ? "疲惫减伤" : "",
+      turn.equipmentBonus ? (turn.dewBonus==null ? "装备 +" : "护腕 +")+turn.equipmentBonus : "",
+      turn.dewBonus ? "晨露 +"+turn.dewBonus : "",turn.fatigue ? "疲惫减伤" : "",
       turn.shieldGained ? "获得 1 层护盾" : "",
-      turn.retaliation==="shield" ? "护盾挡住反击" : turn.retaliation==="hit" ? "首领反击 · 旅人生命 −1" : ""
+      turn.retaliation==="shield" ? "护盾挡住反击" : turn.retaliation==="cloak" ? "斗篷挡住反击" :
+        turn.retaliation==="hit" ? "首领反击 · 旅人生命 −1" : ""
     ].filter(Boolean);
     row.append(heading,node("p",details.join(" · ")));
     return row;
@@ -252,16 +278,18 @@ function renderAdventure() {
   el("encounter-health").max=encounter.hp;
   el("encounter-health").value=remaining;
   const foughtCurrentEncounter=todayAttack?.encounterId===encounter.id && todayAttack.travelerHp!=null;
-  const travelerHp=foughtCurrentEncounter ? todayAttack.travelerHp : travelerMaxBattleHp;
+  const maxHp=foughtCurrentEncounter ? todayAttack.travelerMaxHp ?? travelerMaxBattleHp : power.maxHp;
+  const travelerHp=foughtCurrentEncounter ? todayAttack.travelerHp : maxHp;
   el("traveler-health-panel").hidden=!state.traveler;
   el("traveler-battle-label").textContent=foughtCurrentEncounter ? "旅人生命 · 本场结果" : "旅人生命 · 每场回满";
-  el("traveler-battle-life").textContent=travelerHp+" / "+travelerMaxBattleHp;
+  el("traveler-battle-life").textContent=travelerHp+" / "+maxHp;
+  el("traveler-battle-health").max=maxHp;
   el("traveler-battle-health").value=travelerHp;
   el("encounter-eta").hidden=!state.traveler || !remaining;
   el("encounter-eta").textContent="按每日保底，最多还需 "+Math.ceil(remaining/adventureMinimumDamage)+" 个出战日。";
   el("encounter-power").textContent=state.traveler ? state.traveler.name+" · 每日伤害保底 "+adventureMinimumDamage : "创建旅人后即可接取副本。";
   el("encounter-power-detail").hidden=!state.traveler;
-  el("encounter-power-detail").textContent="等级每回合 +"+power.level+" · 装备首回合 +"+power.equipment;
+  el("encounter-power-detail").textContent=adventurePowerSummary(power);
   const prize="强化石 × "+encounter.stones+" · "+encounter.badge;
   el("encounter-prize").textContent=run?.claimed ? "已领取 · "+prize : prize;
   el("encounter-route").replaceChildren(...encounters.map(item=>{
@@ -276,6 +304,8 @@ function renderAdventure() {
   replayBattleDay="";
 
   const feedback=el("encounter-feedback"), action=el("encounter-action"), log=el("encounter-log");
+  const dew=el("encounter-dew"), dewChoice=el("encounter-dew-choice"), dewStock=owned("dew");
+  dew.hidden=true;
   action.hidden=false;
   log.hidden=true;
   if(!state.traveler){
@@ -301,14 +331,27 @@ function renderAdventure() {
     action.hidden=true;
   }else if(todayTraining){
     feedback.textContent="今天的训练可用于出战。最多计入 6 个不同的已完成动作。";
+    dew.hidden=false;
+    dewChoice.disabled=dewStock<1;
+    if (!dewStock || dewChoice.dataset.day!==today) dewChoice.checked=false;
+    dewChoice.dataset.day=today;
+    el("encounter-dew-stock").textContent="每回合 +1 · 持有 "+dewStock+" 瓶";
     action.textContent="出战";
-    action.onclick=fightToday;
+    action.onclick=()=>fightToday(dewChoice.checked);
   }else{
     feedback.textContent="完成并保存当天的训练后可出战。";
     action.textContent=state.plans[today]?.length ? "继续本次训练" : "去选训练动作";
     action.onclick=()=>startToday(false);
     log.hidden=false;
   }
+  if (dew.hidden) dewChoice.checked=false;
+}
+
+function adventurePowerSummary(power) {
+  const details=["等级每回合 +"+power.level];
+  if (power.equipment) details.push("护腕首回合 +"+power.equipment);
+  if (power.cloakBlocks) details.push("斗篷抵挡 "+power.cloakBlocks+" 次");
+  return details.join(" · ");
 }
 
 function renderAdventureReceipt(record) {

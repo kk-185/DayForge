@@ -88,7 +88,7 @@
       <button class="nav-prev text-link" data-view="traveler">旅人</button><h1 id="forge-heading">旅人强化</h1>
       <div class="forge-layout"><figure class="forge-stage"><img id="forge-art" alt=""><figcaption id="forge-caption"></figcaption></figure>
         <article class="sheet forge-controls"><h2>选择强化对象</h2><div id="forge-targets" role="group" aria-label="强化对象"></div>
-          <div class="forge-cost"><img src="assets/market/stone.webp" alt=""><div><strong>强化石 × 1</strong><small id="forge-stock"></small></div></div>
+          <div class="forge-cost" id="forge-cost"><img id="forge-cost-art" src="assets/market/stone.webp" alt=""><div><strong id="forge-cost-name">强化石 × 1</strong><small id="forge-stock"></small></div></div>
           <p id="forge-state" role="status"></p><p id="forge-impact" hidden></p><button id="forge-action" class="primary"></button>
           <div class="actions"><button data-view="adventure" class="nav-next text-link">查看副本</button><button data-view="shop" class="nav-next text-link">前往积分商城</button></div>
         </article></div>
@@ -209,6 +209,10 @@
             </div>
             <p id="encounter-eta" hidden></p>
             <p id="encounter-feedback" role="status"></p>
+            <label id="encounter-dew" class="encounter-dew" hidden>
+              <input id="encounter-dew-choice" type="checkbox">
+              <span>出战时使用 1 瓶晨露精华 <small id="encounter-dew-stock"></small></span>
+            </label>
             <div class="encounter-actions"><button id="encounter-action" class="primary"></button><button id="encounter-log">练后补记</button></div>
             <section id="battle-report" aria-labelledby="battle-report-heading" hidden>
               <div class="battle-report-header"><div><h3 id="battle-report-heading">逐回合战报</h3><p id="battle-report-date"></p></div><button id="replay-battle" type="button">重播战报</button></div>

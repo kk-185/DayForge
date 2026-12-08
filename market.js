@@ -2,11 +2,11 @@
 
 const goods = [
   {id:"stone", name:"强化石", category:"养成材料", price:10, usage:"强化旅人或装备"},
-  {id:"rune", name:"突破符石", category:"养成材料", price:30, usage:"用途暂未开放", pending:true},
-  {id:"dew", name:"晨露精华", category:"养成材料", price:18, usage:"用途暂未开放", pending:true},
+  {id:"rune", name:"突破符石", category:"养成材料", price:30, usage:"在强化页突破旅人等级上限，每阶增加 1 点战斗生命"},
+  {id:"dew", name:"晨露精华", category:"养成材料", price:18, usage:"在副本出战时可使用 1 瓶，本场每回合伤害 +1"},
   {id:"seed", name:"伙伴口粮", category:"养成材料", price:12, usage:"招募或喂养训练伙伴"},
-  {id:"wrap", name:"训练护腕", category:"旅人装备", price:25, usage:"穿戴后增加副本伤害"},
-  {id:"cloak", name:"林地短斗篷", category:"旅人装备", price:60, usage:"穿戴后增加副本伤害"},
+  {id:"wrap", name:"训练护腕", category:"旅人装备", price:25, usage:"穿戴后增加首回合伤害，最多 +4"},
+  {id:"cloak", name:"林地短斗篷", category:"旅人装备", price:60, usage:"穿戴后抵挡 1 次首领反击，Lv.3 起抵挡 2 次"},
   {id:"compass", name:"寻路罗盘", category:"纪念收藏", price:35, usage:"存入背包收藏"},
   {id:"medal", name:"日光勋章", category:"纪念收藏", price:50, usage:"存入背包收藏"}
 ];
@@ -74,8 +74,7 @@ function renderDraw() {
   el("draw-art").src="assets/market/"+(revealed?.id??"chest")+".webp";
   el("draw-title").textContent=revealed?"抽得"+goodsById.get(revealed.id).name+" × "+revealed.qty:"日光补给箱";
   el("draw-companion").hidden=revealed?.id!=="seed";
-  const futureChance=pool.filter(prize=>goodsById.get(prize.id).pending).reduce((sum,prize)=>sum+prize.chance,0);
-  el("draw-meta").textContent=revealed?"已存入背包，目前持有 "+owned(revealed.id)+" 件。"+goodsById.get(revealed.id).usage+"。":"每次抽取一份材料。抽到用途暂未开放材料的概率为 "+futureChance+"%。";
+  el("draw-meta").textContent=revealed?"已存入背包，目前持有 "+owned(revealed.id)+" 件。"+goodsById.get(revealed.id).usage+"。":"每次抽取一份材料，抽中后直接存入背包。";
   el("prize-list").replaceChildren(...pool.map(prize=>{
     const row=node("div","","prize-row");
     const item=goodsById.get(prize.id), details=node("div","","prize-details");

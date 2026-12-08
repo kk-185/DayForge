@@ -325,14 +325,22 @@ el("stage-claim").onclick=()=>{
 };
 
 const forgeLevel = target => state.traveler?.levels?.[target] ?? 1;
+const equipmentEffectLevelCap = 3;
 let forgeTarget = "traveler";
 function forgeAvailable(target) { return Boolean(state.traveler) && (target==="traveler" || owned(target)>0); }
+function breakthroughBossCleared(step) { return state.adventure?.runs[step.boss]?.hp===0; }
+
 function renderForge() {
   const traveler = state.traveler;
   const isPerson = forgeTarget==="traveler";
   const name = isPerson ? traveler?.name || "旅人" : goodsById.get(forgeTarget).name;
   const level = forgeLevel(forgeTarget);
   const canUpgrade = forgeAvailable(forgeTarget);
+  const tier=breakthroughTier();
+  const cap=travelerLevelCap();
+  const atCap=isPerson && canUpgrade && level>=cap;
+  const equipmentAtCap=!isPerson && canUpgrade && level>=equipmentEffectLevelCap;
+  const step=atCap ? travelerBreakthroughs[tier] : null;
   el("forge-art").src = isPerson ? travelerImage(traveler?.style || "sun",equippedItems()) : "assets/market/"+forgeTarget+".webp";
   el("forge-art").alt = name;
   el("forge-art").classList.toggle("equipment",!isPerson);
@@ -344,28 +352,55 @@ function renderForge() {
     button.onclick=()=>{forgeTarget=id;renderForge();el("forge-targets").querySelector('[aria-pressed=true]').focus({preventScroll:true});};
     return button;
   }));
-  el("forge-stock").textContent="背包持有 "+owned("stone")+" 枚";
-  el("forge-state").textContent = !traveler ? "创建旅人后即可使用强化石。" : !canUpgrade ? "这件装备还未收入背包。" : "Lv."+level+" → Lv."+(level+1);
+  el("forge-cost-art").src="assets/market/"+(step ? "rune" : "stone")+".webp";
+  el("forge-cost").hidden=equipmentAtCap || (atCap && !step);
+  el("forge-cost-name").textContent=step ? "突破符石 × "+step.runes : "强化石 × 1";
+  el("forge-stock").textContent="背包持有 "+owned(step ? "rune" : "stone")+" 枚";
+  el("forge-state").textContent = !traveler ? "创建旅人后即可使用强化石。" : !canUpgrade ? "这件装备还未收入背包。" :
+    atCap ? "当前强化上限 Lv."+cap : equipmentAtCap ? "当前 Lv."+level :
+      "Lv."+level+" → Lv."+(level+1)+(isPerson ? " · 上限 Lv."+cap : "");
   const impact=el("forge-impact");
   impact.hidden=!canUpgrade;
   if(canUpgrade){
     const before=adventurePower(), after=adventurePower(forgeTarget);
-    impact.textContent = isPerson ? (
+    impact.textContent = step ? "击败"+encounters.find(encounter=>encounter.id===step.boss).name+
+      "后可突破至上限 Lv."+step.nextCap+"，每场旅人生命 +1。" :
+      atCap ? "已完成二阶突破。" : isPerson ? (
       after.level>before.level ? "等级每回合加成 +"+before.level+" → +"+after.level
         : "当前每回合等级加成 +"+before.level+"，提升到下一个奇数等级后再增加。"
-    ) : !equippedItems().includes(forgeTarget) ? "穿戴后增加首回合伤害。装备加成最高 +2。" :
-      after.equipment>before.equipment ? "装备首回合加成 +"+before.equipment+" → +"+after.equipment
-        : "当前首回合装备加成 +"+before.equipment+"，已达上限。";
+    ) : forgeTarget==="wrap" ? (
+      equipmentAtCap ? "穿戴效果：首回合伤害 +4（已满）" : "穿戴后首回合伤害 +"+(level+1)+"，最高 +4。"
+    ) : equipmentAtCap ? "穿戴效果：每场抵挡 2 次反击（已满）" : "穿戴后每场抵挡 1 次反击，Lv.3 起可抵挡两次。";
   }
   const action=el("forge-action");
-  action.disabled = canUpgrade && owned("stone")<1;
-  action.textContent = !traveler ? "创建旅人" : !canUpgrade ? "查看装备" : owned("stone")<1 ? "还差 1 枚强化石" : "使用 1 枚强化石";
+  action.hidden=atCap && !step;
+  action.disabled = canUpgrade && (equipmentAtCap || owned("stone")<1);
+  action.textContent = !traveler ? "创建旅人" : !canUpgrade ? "查看装备" : equipmentAtCap ? "已达效果上限" :
+    owned("stone")<1 ? "还差 1 枚强化石" : "使用 1 枚强化石";
   const target=forgeTarget;
+  if (step) {
+    const cleared=breakthroughBossCleared(step);
+    const shortfall=Math.max(0,step.runes-owned("rune"));
+    action.disabled=!cleared || shortfall>0;
+    action.textContent=!cleared ? "先击败首领" : shortfall ? "还差 "+shortfall+" 枚突破符石" : "突破至"+(tier===0 ? "一阶" : "二阶");
+    action.onclick=()=>change(()=>{
+      if (!state.traveler || breakthroughTier()!==tier || forgeLevel("traveler")<step.level ||
+          !breakthroughBossCleared(step) || owned("rune")<step.runes) return "突破条件已更新。";
+      putInBag("rune",-step.runes);
+      state.traveler.breakthrough=tier+1;
+      return "突破成功 · 强化上限 Lv."+step.nextCap+" · 旅人生命 +1";
+    });
+    return;
+  }
   action.onclick=()=>{
     if(!traveler){openView("traveler");return;}
     if(!canUpgrade){order(goodsById.get(target));return;}
     change(()=>{
-      if(!forgeAvailable(target) || owned("stone")<1 || forgeLevel(target)!==level) return "库存或等级已更新";
+      if(!forgeAvailable(target)) return "库存或等级已更新";
+      const currentLevel=forgeLevel(target);
+      if(target!=="traveler" && currentLevel>=equipmentEffectLevelCap) return "已达效果上限";
+      if(target==="traveler" && currentLevel>=travelerLevelCap()) return "已达到当前强化上限。";
+      if(owned("stone")<1 || currentLevel!==level) return "库存或等级已更新";
       putInBag("stone",-1);
       (state.traveler.levels ||= {})[target]=level+1;
       return name+" 已升到 Lv."+(level+1);
