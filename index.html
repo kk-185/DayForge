@@ -51,8 +51,22 @@
       </div>
       <div class="home-grid">
         <article class="sheet home-week"><div class="journal-row"><h2>这一周</h2><button data-view="history" class="nav-next text-link">运动记录</button></div>
-          <p class="week-total"><strong id="home-days">0</strong> 天训练</p><div id="home-week-strip" aria-label="本周训练日期"></div>
-          <ul id="home-sessions"></ul></article>
+          <div id="home-week-strip" aria-label="本周训练日期"></div>
+          <div id="home-today-training" hidden><h3>今天的训练</h3><ul id="home-sessions"></ul></div>
+          <div class="home-week-summary">
+            <p id="home-week-empty" hidden>本周还没有训练记录。选一个动作开始吧。</p>
+            <dl id="home-week-metrics" class="week-metrics" hidden>
+              <div><dt>训练天数</dt><dd><strong id="home-days"></strong> 天</dd></div>
+              <div><dt>总组数</dt><dd id="home-week-sets"></dd></div>
+              <div><dt title="累计每组的次数 × 重量">总训练量</dt><dd id="home-week-volume"></dd></div>
+            </dl>
+            <div id="home-week-body" class="week-body" hidden><h3>本周练过</h3><ul id="home-week-parts"></ul></div>
+          </div>
+          <div id="home-next-training" class="home-next-training" hidden>
+            <div><h3>下次练什么</h3><p id="home-next-reason"></p></div>
+            <button id="home-next-action" type="button" class="text-link nav-next"></button>
+          </div>
+        </article>
         <div class="home-side">
           <article class="home-entry sign-entry"><img class="entry-icon illustrated-entry sign-icon" src="assets/home/sign-stamp.webp" alt="" width="54" height="54"><div><h2>签到月历</h2><p id="home-check-status"></p></div><button data-view="calendar" aria-label="查看签到月历" class="nav-next icon-only"></button></article>
           <article class="home-entry"><img class="entry-icon illustrated-entry task-icon" src="assets/home/task-notebook.webp" alt="" width="54" height="54"><div><h2>每日任务</h2><p id="home-activity"></p></div><button id="home-tasks" aria-label="查看每日任务" class="nav-next icon-only"></button></article>
@@ -94,7 +108,7 @@
           <div class="filters">
             <input type="search" id="search" placeholder="搜索动作" aria-label="搜索动作名称">
             <button type="button" id="env" class="filter-toggle" value="全部环境" data-label="训练环境" aria-label="训练环境，全部环境" aria-controls="filter-options" aria-expanded="false">全部环境</button>
-            <button type="button" id="part" class="filter-toggle" value="全部部位" data-label="训练部位" aria-label="训练部位，全部部位" aria-controls="filter-options" aria-expanded="false">全部部位</button>
+            <button type="button" id="part" class="filter-toggle" value="全部部位" data-label="部位或类型" aria-label="部位或类型，全部部位" aria-controls="filter-options" aria-expanded="false">全部部位</button>
             <div id="filter-options" role="group" hidden></div>
           </div>
           <div id="cards"></div>

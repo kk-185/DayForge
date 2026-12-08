@@ -247,6 +247,7 @@ dialog{border:1px solid var(--line);border-radius:16px;padding:24px;max-width:90
 }
 @container (max-width:27rem) {
   .card-content {grid-template-columns:minmax(0,1fr); gap:5px}
+  .card strong {text-wrap:balance}
   .exercise-art {width:32px; height:32px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}

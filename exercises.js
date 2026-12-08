@@ -1,4 +1,4 @@
-// 默认动作来自四张训练笔记；积分沿用课程演示值。
+// 默认动作来自训练笔记，并补充常见腿部、有氧与手臂动作。
 const exercises = [
   {"id": "reversePecDeck", "name": "蝴蝶机反向飞鸟", "env": ["室内"], "parts": ["肩部"], "bonus": 15, "aliases": []},
   {"id": "rearRow", "name": "坐姿肩后束划船", "env": ["室内"], "parts": ["肩部", "背部"], "bonus": 15, "aliases": ["坐姿划船肩后束"]},
@@ -30,7 +30,24 @@ const exercises = [
   {"id": "lowerChestFly", "name": "飞鸟机夹下胸", "env": ["室内"], "parts": ["胸部"], "bonus": 15, "aliases": []},
   {"id": "dip", "name": "双杠臂屈伸", "env": ["室内"], "parts": ["胸部", "手臂"], "bonus": 15, "aliases": []},
   {"id": "smithChest", "name": "上斜史密斯推胸", "env": ["室内"], "parts": ["胸部"], "bonus": 15, "aliases": []},
-  {"id": "chestPress", "name": "固定器械推胸", "env": ["室内"], "parts": ["胸部"], "bonus": 15, "aliases": []}
+  {"id": "chestPress", "name": "固定器械推胸", "env": ["室内"], "parts": ["胸部"], "bonus": 15, "aliases": []},
+  {"id": "barbellSquat", "name": "杠铃深蹲", "env": ["室内"], "parts": ["腿部"], "bonus": 15, "aliases": ["后蹲"]},
+  {"id": "legPress", "name": "倒蹬", "env": ["室内"], "parts": ["腿部"], "bonus": 15, "aliases": ["腿举", "45 度腿举"]},
+  {"id": "legExtension", "name": "坐姿腿屈伸", "env": ["室内"], "parts": ["腿部"], "bonus": 15, "aliases": ["腿屈伸"]},
+  {"id": "legCurl", "name": "俯卧腿弯举", "env": ["室内"], "parts": ["腿部"], "bonus": 15, "aliases": ["腿弯举", "勾腿"]},
+  {"id": "romanianDeadlift", "name": "罗马尼亚硬拉", "env": ["室内"], "parts": ["腿部", "背部"], "bonus": 15, "aliases": ["RDL", "直腿硬拉"]},
+  {"id": "hipThrust", "name": "杠铃臀推", "env": ["室内"], "parts": ["腿部"], "bonus": 15, "aliases": ["臀推"]},
+  {"id": "bulgarianSplit", "name": "保加利亚分腿蹲", "env": ["室内"], "parts": ["腿部"], "bonus": 15, "aliases": ["分腿蹲"]},
+  {"id": "seatedCalf", "name": "坐姿提踵", "env": ["室内"], "parts": ["腿部"], "bonus": 15, "aliases": ["器械提踵"]},
+  {"id": "treadmill", "name": "跑步机", "kind": "有氧", "env": ["室内"], "parts": ["腿部"], "bonus": 15, "aliases": []},
+  {"id": "spinBike", "name": "动感单车", "kind": "有氧", "env": ["室内"], "parts": ["腿部"], "bonus": 15, "aliases": []},
+  {"id": "stairClimber", "name": "爬楼机", "kind": "有氧", "env": ["室内"], "parts": ["腿部"], "bonus": 15, "aliases": []},
+  {"id": "elliptical", "name": "椭圆机", "kind": "有氧", "env": ["室内"], "parts": ["全身"], "bonus": 15, "aliases": []},
+  {"id": "rowErg", "name": "划船机", "kind": "有氧", "env": ["室内"], "parts": ["全身"], "bonus": 15, "aliases": []},
+  {"id": "barbellCurl", "name": "杠铃弯举", "env": ["室内"], "parts": ["手臂"], "bonus": 15, "aliases": ["站姿杠铃弯举"]},
+  {"id": "hammerCurl", "name": "锤式弯举", "env": ["室内"], "parts": ["手臂"], "bonus": 15, "aliases": ["哑铃锤式弯举"]},
+  {"id": "cablePushdown", "name": "绳索下压", "env": ["室内"], "parts": ["手臂"], "bonus": 15, "aliases": ["绳索臂屈伸", "三头下压"]},
+  {"id": "skullCrusher", "name": "仰卧臂屈伸", "env": ["室内"], "parts": ["手臂"], "bonus": 15, "aliases": ["仰卧杠铃臂屈伸"]}
 ];
 
 // 旧计划和结算按 ID 读取这些动作。新用户的动作库不展示。

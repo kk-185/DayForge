@@ -198,7 +198,7 @@ function renderCards() {
   const budget=dailyBudget();
   grid.replaceChildren();
   const visible=catalog().filter(x=>{
-    const inPart=part==="全部部位" || x.parts.includes(part) || (part==="自定义" && state.custom.some(card=>card.id===x.id));
+    const inPart=part==="全部部位" || x.parts.includes(part) || (part==="有氧" && x.kind==="有氧") || (part==="自定义" && state.custom.some(card=>card.id===x.id));
     return inPart && (env==="全部环境" || x.env.includes(env)) && matches(x,q);
   });
   for(const x of visible){
@@ -425,7 +425,7 @@ el("elapsed").oninput=()=>{
   if(navigator.locks)navigator.locks.request(key,run);else run();
 };
 const bodyParts=["肩部","背部","胸部","核心","手臂","腿部","全身"];
-const filterChoices={env:["全部环境","室内","户外"],part:["全部部位",...bodyParts,"自定义"]};
+const filterChoices={env:["全部环境","室内","户外"],part:["全部部位",...bodyParts,"有氧","自定义"]};
 const filterPanel=el("filter-options");
 let openFilter=null;
 function setFilter(button,value) {

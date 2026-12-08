@@ -23,6 +23,85 @@ function recordLink(record) {
   return button;
 }
 
+const weekNumber = new Intl.NumberFormat("zh-CN", {maximumFractionDigits:2});
+
+function renderHomeWeek(weekStart, today) {
+  const monday = localDate(weekStart);
+  const days = new Set(), parts = new Set(), lastTrained = new Map();
+  let groups = 0, volume = null;
+  for (const record of state.records) {
+    if (record.date > today) continue;
+    for (const item of record.items) {
+      if (item.completed === false) continue;
+      const exercise = find(item.id);
+      const areas = exercise?.kind === "有氧" ? ["有氧"] : exercise?.parts ?? [];
+      for (const area of areas) {
+        if (record.date > (lastTrained.get(area) ?? "")) lastTrained.set(area, record.date);
+      }
+      if (record.date < monday) continue;
+      days.add(record.date);
+      for (const area of areas) parts.add(area);
+      const sets = item.sets ?? [];
+      if (sets.length) {
+        groups += sets.length;
+        for (const set of sets) {
+          const reps = Number(set.reps), weight = Number(set.weight);
+          if (reps > 0 && weight > 0 && Number.isFinite(reps * weight)) volume = (volume ?? 0) + reps * weight;
+        }
+      } else {
+        const count = Number(item.values?.["组"]), reps = Number(item.values?.["次／组"]), weight = Number(item.values?.kg);
+        if (Number.isSafeInteger(count) && count > 0) groups += count;
+        if (count > 0 && reps > 0 && weight > 0 && Number.isFinite(count * reps * weight)) volume = (volume ?? 0) + count * reps * weight;
+      }
+    }
+  }
+
+  const strip = el("home-week-strip");
+  strip.replaceChildren(...weekdays.map((label,index) => {
+    const day = new Date(weekStart); day.setDate(day.getDate()+index);
+    const iso = localDate(day), trained = days.has(iso);
+    const cell = node("div","","week-day");
+    cell.classList.toggle("trained",trained);
+    cell.classList.toggle("today",iso===today);
+    cell.setAttribute("aria-label",iso+(trained?"，有训练":""));
+    cell.append(node("small",label),node("b",String(day.getDate())));
+    return cell;
+  }));
+  const empty = el("home-week-empty");
+  empty.hidden = days.size > 0;
+  empty.textContent = state.records.some(record => record.date >= monday && record.date <= today)
+    ? "本周已保存训练进度。完成一个动作后，这里会显示训练概况。"
+    : "本周还没有训练记录。选一个动作开始吧。";
+  el("home-week-metrics").hidden = !days.size;
+  el("home-days").textContent = String(days.size);
+  el("home-week-sets").textContent = groups ? weekNumber.format(groups)+" 组" : "未记录组数";
+  el("home-week-volume").textContent = volume === null ? "未记录重量" : weekNumber.format(volume)+" kg";
+
+  const partItems = [...bodyParts,"有氧"].filter(part => parts.has(part)).map(part => {
+    const item = node("li"), icon = node("img");
+    icon.src = "assets/exercises/"+(part === "有氧" ? "aerobic" : exerciseArtByPart[part])+".webp";
+    icon.alt = "";
+    icon.width = 24;
+    icon.height = 24;
+    item.append(icon,node("span",part));
+    return item;
+  });
+  el("home-week-parts").replaceChildren(...partItems);
+  el("home-week-body").hidden = !partItems.length;
+
+  const available = new Set(catalog().filter(exercise => exercise.kind !== "有氧").flatMap(exercise => exercise.parts));
+  const part = bodyParts.filter(part => part !== "全身" && available.has(part)).reduce((oldest,part) => {
+    return !oldest || (lastTrained.get(part) ?? "") < (lastTrained.get(oldest) ?? "") ? part : oldest;
+  }, "");
+  el("home-next-training").hidden = !part;
+  const last = lastTrained.get(part);
+  const gap = last ? (Date.parse(today) - Date.parse(last)) / 86400000 : 0;
+  el("home-next-reason").textContent = !last ? "还没练过"+part : gap ? part+"已 "+gap+" 天没练" : part+"上次练于今天";
+  const action = el("home-next-action");
+  action.textContent = "查看"+part+"动作";
+  action.onclick = part ? () => startToday(false,part) : null;
+}
+
 function renderHome() {
   const traveler=state.traveler;
   el("home-portrait").src=travelerImage(traveler?.style || "sun",equippedItems(),true);
@@ -47,35 +126,34 @@ function renderHome() {
   el("home-adventure").textContent = adventureHomeStatus();
   const weekStart = dayDate(key);
   weekStart.setDate(weekStart.getDate()-(weekStart.getDay()+6)%7);
-  const logged = new Set(state.records.map(record => record.date));
-  let total = 0;
-  const strip = el("home-week-strip");
-  strip.replaceChildren(...weekdays.map((label,index) => {
-    const day = new Date(weekStart); day.setDate(day.getDate()+index);
-    const iso = localDate(day), trained = logged.has(iso);
-    if(trained) total++;
-    const cell = node("div","","week-day");
-    cell.classList.toggle("trained",trained);
-    cell.classList.toggle("today",iso===key);
-    cell.setAttribute("aria-label",iso+(trained?"，有训练":""));
-    cell.append(node("small",label),node("b",String(day.getDate())));
-    return cell;
-  }));
-  el("home-days").textContent = String(total);
+  renderHomeWeek(weekStart,key);
   const sessions = el("home-sessions");
   sessions.replaceChildren(...records.slice(-2).reverse().map(record => {
-    const li = node("li"); li.append(recordLink(record)); return li;
+    const li = node("li");
+    li.append(recordLink(record));
+    if (record.items.some(item => item.completed === false)) {
+      const anyCompleted = record.items.some(item => item.completed !== false);
+      li.append(node("small",anyCompleted ? "含未完成动作" : "仅保存进度"));
+    }
+    return li;
   }));
-  sessions.hidden = !records.length;
+  el("home-today-training").hidden = !records.length;
 }
 
-function startToday(afterTraining) {
+function startToday(afterTraining, part) {
   const key = currentDay();
   el("date").value = key;
   const hasDraft = Boolean(state.plans[key]?.length);
-  showPanel(hasDraft?"session":"library");
+  showPanel(hasDraft && !part ? "session" : "library");
+  if (part) {
+    closeFilter();
+    el("search").value = "";
+    setFilter(el("env"),filterChoices.env[0]);
+    setFilter(el("part"),part);
+  }
   el("log-mode").hidden = !afterTraining;
   openView("plan");
+  if (part) el("plan").querySelector("h1").focus({preventScroll:true});
   if(afterTraining) el("log-mode").textContent = hasDraft
     ? "练后补记 · 填好实际训练量，勾选完成的动作后保存。"
     : "练后补记 · 点选做过的动作，再到「本次训练」填写并保存。";

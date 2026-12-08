@@ -19,17 +19,31 @@ main > section.journal-page {max-width:1080px; margin:0 auto 30px}
 .home-actions button {min-height:46px; padding-inline:20px}
 #home-log,#home-start:not(.primary) {background:#332b20c9; color:#fff5db; border:1px solid #c7ad78}
 .home-grid,.calendar-layout,.forge-layout {display:grid; grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr); gap:18px; margin-top:18px}
+.home-grid {align-items:start}
 .journal-row,.month-controls,.home-entry,.forge-cost {display:flex; align-items:center; gap:10px}
 .journal-row {justify-content:space-between}
-.week-total {margin:0 0 12px; color:var(--muted)}
-.week-total strong {font-size:36px; line-height:1.25; color:var(--forest)}
+.home-week-summary,.home-next-training,#home-today-training {border-top:1px solid var(--line); margin-top:16px; padding-top:16px}
+#home-week-empty,#home-next-reason {font-size:14px; color:var(--muted)}
+.week-metrics {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 14px; margin:0; font-variant-numeric:tabular-nums}
+.week-metrics dt {font-size:13px; color:var(--muted)}
+.week-metrics dd {margin:3px 0 0; font-size:18px; line-height:1.3; font-weight:700; color:var(--forest); overflow-wrap:anywhere}
+.week-body {margin-top:16px}
+.week-body h3,.home-next-training h3,#home-today-training h3 {font-size:15px}
+#home-week-parts {display:flex; flex-wrap:wrap; gap:6px 14px; list-style:none; padding:0; margin:6px 0 0}
+#home-week-parts li {display:flex; align-items:center; gap:5px; font-size:14px}
+#home-week-parts img {width:24px; height:24px; object-fit:contain}
+.home-next-training {display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px 14px; padding-top:10px}
+.home-next-training button {font-size:14px}
+@media (max-width:380px) {.week-metrics dd {font-size:16px}}
 #home-week-strip,.calendar-weekdays,#calendar-days {display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px}
 .week-day {display:grid; justify-items:center; gap:5px; padding:6px 0; font-variant-numeric:tabular-nums}
 .week-day b {width:32px; height:32px; display:grid; place-items:center; border-radius:50%}
 .week-day.today b {outline:1.5px solid #957026; outline-offset:2px}
 .week-day.trained b {background:var(--green); color:white}
 #home-sessions,#day-records {padding:0; margin:10px 0 0; list-style:none}
-#home-sessions {border-top:1px solid var(--line)}
+#home-sessions {margin-top:2px}
+#home-sessions li {display:flex; align-items:baseline; flex-wrap:wrap; gap:0 10px}
+#home-sessions li small {color:var(--muted)}
 .home-side {display:grid; gap:12px}
 .home-entry {border:1px solid var(--line); border-radius:14px; padding:16px; background:#fffefa}
 .home-entry h2 {font-size:19px}
