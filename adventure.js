@@ -1,8 +1,9 @@
 "use strict";
 
 const encounters = [
-  {id:"gate",name:"砂岩守卫",hp:8,badge:"开路者勋章",intro:"走过日光营地的第一道山门。保存一次训练即可击败守卫。"},
-  {id:"ridge",name:"苔角石鹿",hp:30,badge:"山脊行者勋章",intro:"沿溪谷进入林间遗迹，用几天的训练逐步击退石鹿。"}
+  {id:"gate",name:"砂岩守卫",hp:8,stones:1,badge:"开路者勋章",intro:"走过日光营地的第一道山门。保存一次训练即可击败守卫。"},
+  {id:"ridge",name:"苔角石鹿",hp:30,stones:1,badge:"山脊行者勋章",intro:"沿溪谷进入林间遗迹，用几天的训练逐步击退石鹿。"},
+  {id:"cloud-eagle",name:"云崖石鹰",hp:48,stones:2,badge:"云崖守望勋章",intro:"越过林间遗迹，踏上云海边的石桥。石鹰守着通往山顶的最后一段路。"}
 ];
 let returnToAdventure = false;
 
@@ -38,14 +39,15 @@ function takeEncounter(encounter, previous) {
   });
 }
 
-function claimEncounter(id) {
+function claimEncounter(encounter) {
   return change(()=>{
     const adventure = state.adventure;
+    const id = encounter.id;
     const run = adventure?.runs[id];
     if(adventure?.active!==id || !run || run.hp!==0 || run.claimed) return;
     run.claimed = true;
-    putInBag("stone",1);
-    return "首通奖励已领取：强化石 × 1 和副本勋章";
+    putInBag("stone",encounter.stones);
+    return "首通奖励已领取 · 强化石 × "+encounter.stones+" · "+encounter.badge;
   });
 }
 
@@ -77,15 +79,21 @@ function renderAdventure() {
   const health = el("encounter-health");
   health.max = encounter.hp;
   health.value = remaining;
+  const estimate = el("encounter-eta");
+  estimate.hidden = !state.traveler || !remaining;
+  estimate.textContent = estimate.hidden ? "" : "按当前伤害，预计还需 "+Math.ceil(remaining/power.total)+" 次出战。";
   el("encounter-power").textContent = state.traveler ? state.traveler.name+" · 每次攻击 "+power.total+" 点" : "创建旅人后即可接取副本。";
   el("encounter-power-detail").hidden = !state.traveler;
   el("encounter-power-detail").textContent = "基础 "+power.base+" · 等级 +"+power.level+" · 装备 +"+power.equipment;
-  el("encounter-prize").textContent = run?.claimed ? "已领取强化石 × 1、"+encounter.badge : "强化石 × 1 · "+encounter.badge;
+  const prize = "强化石 × "+encounter.stones+" · "+encounter.badge;
+  el("encounter-prize").textContent = run?.claimed ? "已领取 · "+prize : prize;
   el("encounter-route").replaceChildren(...encounters.map(item=>{
     const saved = adventure?.runs[item.id];
     const row = node("li",item.name);
     if(item===encounter) row.setAttribute("aria-current","step");
-    row.append(node("small",saved?.claimed ? "已获得"+item.badge : item===encounter ? "当前关卡" : "待解锁"));
+    const status = saved?.claimed ? "已获得"+item.badge
+      : item===encounter ? "当前关卡" : item===next && run?.claimed ? "可接取" : "待解锁";
+    row.append(node("small",status));
     return row;
   }));
 
@@ -105,7 +113,7 @@ function renderAdventure() {
   } else if(!remaining && !run.claimed) {
     feedback.textContent = "首领已击败，可领取首通奖励。";
     action.textContent = "领取首通奖励";
-    action.onclick = ()=>claimEncounter(encounter.id);
+    action.onclick = ()=>claimEncounter(encounter);
   } else if(run.claimed) {
     feedback.textContent = next ? (todayAttack ? "今天的出战次数已用完。可先接取下一关。" : "可接取下一关。") : "全部首领已通关。已获得的勋章可在这里查看。";
     action.hidden = !next;

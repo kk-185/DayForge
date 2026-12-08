@@ -89,6 +89,7 @@
 #encounter-health::-webkit-progress-bar {background:#eeece0}
 #encounter-health::-webkit-progress-value {background:var(--green)}
 #encounter-health::-moz-progress-bar {background:var(--green)}
+#encounter-eta {font-size:14px;font-weight:650;color:var(--green)}
 .encounter-actions {display:flex;flex-wrap:wrap;gap:8px}
 .encounter-actions:not(:has(button:not([hidden]))) {display:none}
 .encounter-actions button {margin-top:16px;min-height:44px;min-width:124px}

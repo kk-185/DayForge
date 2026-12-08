@@ -4,7 +4,7 @@ const goods = [
   {id:"stone", name:"强化石", category:"养成材料", price:10, usage:"强化旅人或装备"},
   {id:"rune", name:"突破符石", category:"养成材料", price:30, usage:"用途暂未开放", pending:true},
   {id:"dew", name:"晨露精华", category:"养成材料", price:18, usage:"用途暂未开放", pending:true},
-  {id:"seed", name:"伙伴口粮", category:"养成材料", price:12, usage:"用途暂未开放", pending:true},
+  {id:"seed", name:"伙伴口粮", category:"养成材料", price:12, usage:"招募或喂养训练伙伴"},
   {id:"wrap", name:"训练护腕", category:"旅人装备", price:25, usage:"穿戴后增加副本伤害"},
   {id:"cloak", name:"林地短斗篷", category:"旅人装备", price:60, usage:"穿戴后增加副本伤害"},
   {id:"compass", name:"寻路罗盘", category:"纪念收藏", price:35, usage:"存入背包收藏"},
@@ -65,6 +65,7 @@ function renderShop() {
     return row;
   }));
   if(!held.length)el("bag-list").append(node("p","背包是空的。完成训练领取积分后，就能兑换第一件物品。"));
+  el("bag-companion").hidden=!owned("seed") && !state.companion;
 }
 function renderDraw() {
   el("draw-balance").textContent=state.balance+" 分";
@@ -72,6 +73,7 @@ function renderDraw() {
   el("draw-shortfall").textContent=state.balance<drawCost?"还差 "+(drawCost-state.balance)+" 积分":"";
   el("draw-art").src="assets/market/"+(revealed?.id??"chest")+".webp";
   el("draw-title").textContent=revealed?"抽得"+goodsById.get(revealed.id).name+" × "+revealed.qty:"日光补给箱";
+  el("draw-companion").hidden=revealed?.id!=="seed";
   const futureChance=pool.filter(prize=>goodsById.get(prize.id).pending).reduce((sum,prize)=>sum+prize.chance,0);
   el("draw-meta").textContent=revealed?"已存入背包，目前持有 "+owned(revealed.id)+" 件。"+goodsById.get(revealed.id).usage+"。":"每次抽取一份材料。抽到用途暂未开放材料的概率为 "+futureChance+"%。";
   el("prize-list").replaceChildren(...pool.map(prize=>{
@@ -108,6 +110,11 @@ function rollPrize() {
   return pool.find(p=>{end+=p.chance;return roll<end;});
 }
 el("draw").onclick=()=>order(null);
+el("companion-kit").onclick=()=>{
+  category="养成材料";
+  openView("shop");
+  el("stock-list").querySelector('[data-item="seed"]').focus();
+};
 el("cancel").onclick=()=>el("order").close();
 el("confirm").onclick=()=>{
   const id=pendingOrder;

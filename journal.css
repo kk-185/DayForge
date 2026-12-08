@@ -10,7 +10,7 @@ main > section.journal-page {max-width:1080px; margin:0 auto 30px}
 .home-identity #home-heading {margin:3px 0 0; line-height:1.15}
 #home-avatar {flex:none; padding:3px; border:1px solid #d9bb83; border-radius:50%; background:#493b29; display:grid}
 #home-portrait {display:block; width:clamp(48px,6vw,72px); height:auto; aspect-ratio:1; border-radius:50%; object-fit:cover}
-@media(min-width:571px) {
+@media(min-width:751px) {
   header .header-inner {justify-content:flex-start; gap:clamp(14px,2vw,32px)}
 }
 .home-cover h1 {margin:10px 0; font-size:clamp(34px,4vw,52px)}
@@ -122,12 +122,8 @@ main > section.journal-page {max-width:1080px; margin:0 auto 30px}
   .calendar-day {min-height:46px}
   #calendar-days,.calendar-weekdays {gap:4px}
   #forge-art {height:220px}
-  .header-inner {height:auto; min-height:58px; gap:5px}
-  nav button {min-height:44px}
 }
 @media(max-width:380px) {
-  .header-inner {padding-inline:8px}
-  nav button {padding-inline:5px}
   .calendar-sheet .journal-row {gap:4px}
   .calendar-sheet h2 {font-size:18px}
   .month-controls {gap:3px}
@@ -135,10 +131,6 @@ main > section.journal-page {max-width:1080px; margin:0 auto 30px}
   .home-actions button {padding-inline:15px}
 }
 @media(max-width:570px) {
-  .header-inner {padding-inline:10px;gap:8px}
-  .header-inner .brand {font-size:0;gap:0}
-  .header-inner nav {flex:1;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr)) auto;gap:2px}
-  .header-inner nav button {padding-inline:5px;white-space:nowrap;font-size:13px}
   .welcome-cover {min-height:82px;padding:8px 12px}
   .welcome-cover p {font-size:12px}
   .welcome-cover img {width:64px;height:64px}

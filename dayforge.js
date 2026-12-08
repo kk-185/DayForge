@@ -100,7 +100,7 @@ function routeFromHash() {
     return state.records.some(record=>record.id===activeRecord) ? "result" : "history";
   }
   if(name==="daily") taskDate=value && state.records.some(record=>record.date===value) ? value : localDate(new Date());
-  return ["home","plan","shop","draw","history","traveler","calendar","forge","daily","adventure"].includes(name) ? name : "home";
+  return ["home","plan","shop","draw","history","traveler","companion","calendar","forge","daily","adventure"].includes(name) ? name : "home";
 }
 function openView(name, writeRoute=true) {
   if(view==="traveler" && name!==view){
@@ -116,6 +116,7 @@ function openView(name, writeRoute=true) {
   render();
   if(view==="history") markHistoryVisit();
   window.scrollTo(0,0);
+  if(name==="companion" && writeRoute) el("companion-heading").focus({preventScroll:true});
 }
 function toggle(id, removeOnly=false) {
   change(()=>{
@@ -187,6 +188,9 @@ function renderPickedActions() {
     next.focus({preventScroll:true});
   }
 }
+const exerciseArtByPart = {
+  肩部:"shoulder", 背部:"back", 胸部:"chest", 核心:"core", 手臂:"arms", 腿部:"legs", 全身:"full"
+};
 function renderCards() {
   const q=normalize(el("search").value),env=el("env").value,part=el("part").value;
   const grid=el("cards"),previous=grid.scrollTop;
@@ -205,10 +209,18 @@ function renderCards() {
     const copy=node("span","","card-copy"), meta=node("span","","card-meta");
     const icon=node("span","","selection-icon");
     icon.setAttribute("aria-hidden","true");
+    const cardContent=node("span","","card-content");
+    const thumbnail=node("img","","exercise-art");
+    const artType=x.kind==="有氧" ? "aerobic" : exerciseArtByPart[x.parts[0]] ?? "full";
+    thumbnail.src="assets/exercises/"+artType+".webp";
+    thumbnail.alt="";
+    thumbnail.width=38;
+    thumbnail.height=38;
     meta.append(node("span",x.parts.join(" / "),"subtitle"));
     if(points)meta.append(node("span",points,"points"));
     copy.append(node("strong",x.name),meta);
-    b.append(icon,copy);
+    cardContent.append(thumbnail,copy);
+    b.append(icon,cardContent);
     b.title=canEarn ? "进入每日前四个奖励名额且完成时，额外获得 "+actionBonus(x)+" 积分" : x.name;
     b.onclick=()=>toggle(x.id);grid.append(b);
   }
@@ -337,9 +349,9 @@ function renderHistory() {
   for(const r of rows){const line=node("div","","line"), b=node("button",r.claimed?"查看结算":"领取奖励");b.onclick=()=>{activeRecord=r.id;openView("result")};line.append(document.createTextNode(r.date+" · "+r.items.map(i=>find(i.id).name).join("、")+"　"),b);list.append(line);}
 }
 function render(){
-  for(const id of ["home","plan","history","result","shop","daily","traveler","calendar","forge","adventure"])el(id).hidden=id!==view;
+  for(const id of ["home","plan","history","result","shop","daily","traveler","companion","calendar","forge","adventure"])el(id).hidden=id!==view;
   el("draw-page").hidden=view!=="draw";
-  const navParent={draw:"shop",calendar:"home",daily:"home",forge:"traveler",adventure:"traveler"};
+  const navParent={draw:"shop",calendar:"home",daily:"home",forge:"traveler",adventure:"traveler",companion:"traveler"};
   document.querySelectorAll("nav button").forEach(b=>{if(b.dataset.view===(navParent[view]||view))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   if(view==="home")renderHome();
   if(view==="calendar" || el("welcome-calendar").open)renderCalendar();
@@ -351,6 +363,7 @@ function render(){
   if(view==="shop")renderShop();
   if(view==="draw")renderDraw();
   if(view==="traveler")renderTraveler();
+  if(view==="companion")renderCompanion();
   if(view==="adventure")renderAdventure();
 }
 el("save").onclick=async()=>{
