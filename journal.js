@@ -349,10 +349,13 @@ function renderForge() {
   const impact=el("forge-impact");
   impact.hidden=!canUpgrade;
   if(canUpgrade){
-    const before=adventurePower().total, after=adventurePower(forgeTarget).total;
-    impact.textContent = after>before ? "每次出战 "+before+" → "+after+" 点伤害"
-      : !isPerson && !equippedItems().includes(forgeTarget) ? "当前 "+before+" 点伤害 · 穿戴后按装备加成上限计算"
-        : "当前 "+before+" 点伤害 · 此项出战加成已达上限";
+    const before=adventurePower(), after=adventurePower(forgeTarget);
+    impact.textContent = isPerson ? (
+      after.level>before.level ? "等级每回合加成 +"+before.level+" → +"+after.level
+        : "当前每回合等级加成 +"+before.level+"，提升到下一个奇数等级后再增加。"
+    ) : !equippedItems().includes(forgeTarget) ? "穿戴后增加首回合伤害。装备加成最高 +2。" :
+      after.equipment>before.equipment ? "装备首回合加成 +"+before.equipment+" → +"+after.equipment
+        : "当前首回合装备加成 +"+before.equipment+"，已达上限。";
   }
   const action=el("forge-action");
   action.disabled = canUpgrade && owned("stone")<1;
@@ -379,6 +382,7 @@ function refreshDay() {
   if(date()===lastOpenDay) el("date").value=key;
   lastOpenDay=key;
   render();
+  if(view==="adventure")prepareAdventure();
   if(!document.hidden)welcomeToday();
 }
 window.addEventListener("focus",refreshDay);
@@ -386,5 +390,6 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden) refreshDa
 setInterval(refreshDay,60000);
 window.addEventListener("DOMContentLoaded",()=>{
   if(view==="history")markHistoryVisit();
+  prepareAdventure();
   welcomeToday();
 });

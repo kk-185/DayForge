@@ -196,11 +196,24 @@
           <div class="encounter-content">
             <div class="encounter-title"><h2 id="encounter-name"></h2><small id="encounter-state"></small></div>
             <p id="encounter-intro"></p>
-            <div class="encounter-health"><label for="encounter-health">首领生命</label><strong id="encounter-life"></strong></div>
-            <progress id="encounter-health" value="0" max="8"></progress>
+            <p id="encounter-weakness"></p>
+            <div class="battle-health">
+              <div class="battle-meter">
+                <div class="encounter-health"><label for="encounter-health">首领生命</label><strong id="encounter-life"></strong></div>
+                <progress id="encounter-health" value="0" max="6"></progress>
+              </div>
+              <div id="traveler-health-panel" class="battle-meter" hidden>
+                <div class="encounter-health"><label id="traveler-battle-label" for="traveler-battle-health">旅人生命</label><strong id="traveler-battle-life"></strong></div>
+                <progress id="traveler-battle-health" value="2" max="2"></progress>
+              </div>
+            </div>
             <p id="encounter-eta" hidden></p>
             <p id="encounter-feedback" role="status"></p>
             <div class="encounter-actions"><button id="encounter-action" class="primary"></button><button id="encounter-log">练后补记</button></div>
+            <section id="battle-report" aria-labelledby="battle-report-heading" hidden>
+              <div class="battle-report-header"><div><h3 id="battle-report-heading">逐回合战报</h3><p id="battle-report-date"></p></div><button id="replay-battle" type="button">重播战报</button></div>
+              <ol id="battle-turns"></ol>
+            </section>
           </div>
         </article>
         <aside class="adventure-aside">
@@ -209,7 +222,7 @@
             <p id="encounter-power"></p>
             <p id="encounter-power-detail"></p>
             <ol id="encounter-route" aria-label="副本进度"></ol>
-            <p>当天保存含完成动作的训练，旅人自动攻击一次。休息日保留进度。</p>
+            <p>保存当天训练后可出战一次。每个已完成的动作推进一个回合，最多 6 个。再次打开副本时，会补结算今天之前最近一次待出战的训练。休息日保留进度。</p>
           </article>
           <article class="sheet expedition-card encounter-prize">
             <img src="assets/market/chest.webp" alt="" width="64" height="64">

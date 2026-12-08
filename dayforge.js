@@ -117,6 +117,7 @@ function openView(name, writeRoute=true) {
   }
   view=name;
   render();
+  if(view==="adventure")prepareAdventure();
   if(view==="history") markHistoryVisit();
   window.scrollTo(0,0);
   if(name==="companion" && writeRoute) el("companion-heading").focus({preventScroll:true});
