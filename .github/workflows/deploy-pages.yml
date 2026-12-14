@@ -22,7 +22,7 @@ jobs:
       - name: Stage website files
         run: |
           mkdir -p dist
-          cp index.html ./*.css ./*.js dist/
+          cp index.html check.html ./*.css ./*.js dist/
           cp -R assets dist/
           test -f dist/index.html
       - name: Deploy to Cloudflare Pages

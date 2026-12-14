@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v8L4p90uRyPLSr1hI+xgSf8cqdBNP95+iFdOtGwG/1Q='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>DayForge · 存档只读检查</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6ef;color:#27372b;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:580px;margin:auto;padding:clamp(24px,7vw,76px) clamp(18px,5vw,32px) 36px}
+header{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700}
+svg{background:#27372b;border-radius:10px;padding:6px}
+h1{font-size:clamp(26px,6vw,34px);margin:32px 0 14px}
+section{background:#fffefa;border:1px solid #d9ddcb;border-radius:18px;padding:clamp(16px,5vw,26px)}
+h2{font-size:20px;margin:0;display:flex;gap:9px;align-items:center}
+h2:before{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:17px}
+.ok h2:before{content:"✓";background:#e2eddc;color:#275334}
+.warn h2:before{content:"!";background:#f9e9bd;color:#7a490d}
+#result{margin:12px 0 0;font-size:17px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#note{border-top:1px dashed #c7cebd;padding-top:14px;margin:16px 0 0}
+#note,footer{color:#536052;font-size:15px}
+footer{margin:19px 1px 24px}
+a{display:inline-block;background:#27372b;color:#fffdef;text-decoration:none;font-weight:600;padding:11px 19px;border-radius:12px}
+a:focus-visible{outline:3px solid #946312;outline-offset:4px}
+</style>
+</head>
+<body><main>
+<header><svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24"><path d="M12 1v22M1 12h22M4 4l16 16M4 20L20 4" stroke="#efca65" stroke-width="2" stroke-linecap="round"/></svg>DayForge</header>
+<h1>存档只读检查</h1>
+<section role="status">
+<h2 id="state">尚未完成检查</h2>
+<p id="result">如果一直停在这里，说明检查脚本未能运行。</p>
+<p id="note">请保留原存档，不要清除浏览器数据。</p>
+</section>
+<footer>仅在本机预览，不上传、不改写，也不会生成备份。电脑和手机请分别检查。反馈时无需提供旅人名字或存档原文。</footer>
+<a href="/">← 返回 DayForge</a>
+</main>
+<script>(()=>{
+"use strict";
+const key="dayforge.course.v1",version=1;
+const trainingRulesVersion=1,adventureRulesVersion=1;
+const exercises=["reversePecDeck","rearRow","cableRaise","dbPress","dbFront","reverseRaise","overhandRaise","smithPress","dbLateral","barFront","pullUp","tRow","straightDown","scissors","neutralPulldown","singleRow","backExt","widePulldown","cableRow","facePull","bentDbFly","crunch","legRaise","bench","inclineBench","inclineMachine","pecDeck","lowerChestFly","dip","smithChest","chestPress","barbellSquat","legPress","legExtension","legCurl","romanianDeadlift","hipThrust","bulgarianSplit","seatedCalf","treadmill","spinBike","stairClimber","elliptical","rowErg","barbellCurl","hammerCurl","cablePushdown","skullCrusher"].map(id=>({id})),previousExercises=["march","squat","wallPush","stretch","shoulder","kneeRaise","bridge","walk","armRaise","wallShoulder","kneePush","standingPalm","curl","armExtension","armSwing","deadBug","plank","calfRaise","walkingSwing","shoulderStretch","chestOpen","upperWarmup","armStretch","coreWalk","torsoTurn","jog","stepUp","rearFly","pullDown"].map(id=>({id}));
+const encounters=["gate","ridge","cloud-eagle"].map(id=>({id})),goodsById=new Set(["stone","rune","dew","seed","wrap","cloak","compass","medal"]);
+const travelerLooks = {sun:"日光发带", ridge:"赤陶领巾"};
+const travelerBreakthroughs = [
+  {level:3, boss:"gate", runes:1, nextCap:5},
+  {level:5, boss:"ridge", runes:2, nextCap:7}
+];
+function localDate(date) {
+  return [date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"), String(date.getDate()).padStart(2,"0")].join("-");
+}
+function dayDate(key) { return new Date(key+"T12:00:00"); }
+function countsAsTraining(item) { return item.completed !== false || item.historyCompleted === true; }
+function trainingDays(records) {
+  const days = new Set();
+  for (const record of records) {
+    if (record.items.some(countsAsTraining)) days.add(record.date);
+  }
+  return days;
+}
+
+function encode(data){
+    return JSON.stringify({key,version,exportedAt:new Date().toISOString(),data});
+  }
+  const object=x=>x!==null && typeof x==="object" && !Array.isArray(x);
+  const text=x=>typeof x==="string" && x.trim().length>0;
+  const list=x=>Array.isArray(x) && x.every(text);
+  const amount=x=>Number.isSafeInteger(x) && x>=0;
+  const metric=x=>(typeof x==="number" || typeof x==="string") && Number.isFinite(Number(x)) && Number(x)>=0;
+  const bool=x=>typeof x==="boolean";
+  const dateKey=x=>text(x) && /^\d{4}-\d\d-\d\d$/.test(x) && localDate(dayDate(x))===x;
+  const optional=(x,test)=>x===undefined || test(x);
+  const fields=(x,keys,test)=>keys.every(k=>optional(x[k],test));
+  const mapping=(x,test)=>object(x) && Object.entries(x).every(([k,v])=>test(v,k));
+  const dated=(x,test)=>mapping(x,(v,k)=>dateKey(k) && test(v));
+  function check(valid,part){
+    if(!valid)throw new Error(part+"格式不正确，请使用完整的 DayForge 备份。");
+  }
+  function checkVersion(v,max){
+    if(Number.isInteger(v) && v>max)throw new RangeError("备份来自更新版本，请先升级 DayForge。");
+    check(amount(v) && v>0,"版本号");
+  }
+  function validItem(item){
+    return object(item) && text(item.id) &&
+      fields(item,["done","autoDone","completed","historyCompleted"],bool) &&
+      fields(item,["base","extra"],amount) &&
+      optional(item.values,values=>mapping(values,metric)) &&
+      optional(item.sets,sets=>Array.isArray(sets) && sets.every(s=>object(s) &&
+        optional(s.id,text) && metric(s.reps) && optional(s.weight,metric)));
+  }
+  function checkAdventure(a){
+    check(object(a),"副本");
+    if(a.rulesVersion!==undefined)checkVersion(a.rulesVersion,adventureRulesVersion);
+    const known=id=>encounters.some(e=>e.id===id);
+    check(mapping(a.runs,(run,id)=>known(id) && object(run) && amount(run.hp) &&
+      optional(run.maxHp,amount) && optional(run.claimed,bool)) &&
+      optional(a.active,id=>known(id) && !!a.runs[id]),"副本进度");
+    check(optional(a.pending,days=>dated(days,p=>object(p) && known(p.encounterId) &&
+      object(p.power) && amount(p.power.level) && amount(p.power.equipment) &&
+      fields(p.power,["cloakBlocks","maxHp"],amount))),"待出战记录");
+    check(dated(a.attacks,b=>object(b) && known(b.encounterId) && amount(b.damage) && amount(b.hp) &&
+      optional(b.recordIds,list) && optional(b.recordId,text) &&
+      fields(b,["maxHp","travelerHp","travelerMaxHp"],amount) && optional(b.backfilled,bool) &&
+      optional(b.turns,turns=>Array.isArray(turns) && turns.every(t=>object(t) &&
+        ["attack","floor"].includes(t.type) && amount(t.damage) &&
+        fields(t,["base","bossHp","travelerHp","setsBonus","weaknessBonus","levelBonus","equipmentBonus","dewBonus"],amount)
+      ))),"副本战报");
+  }
+  function validate(data){
+    check(object(data) && amount(data.balance) && optional(data.stones,amount),"存档或余额");
+    if(data.rulesVersion!==undefined)checkVersion(data.rulesVersion,trainingRulesVersion);
+    const catalogIds=new Set([...exercises,...previousExercises].map(e=>e.id));
+    check(Array.isArray(data.custom),"自建动作库");
+    const customIds=new Set();
+    for(const c of data.custom){
+      check(object(c) && text(c.id) && !customIds.has(c.id) && text(c.name) &&
+        list(c.parts) && c.parts.length && list(c.aliases) && list(c.env) && amount(c.bonus),"自建动作");
+      customIds.add(c.id);
+    }
+    const knownItem=i=>validItem(i) && (catalogIds.has(i.id) || customIds.has(i.id));
+    check(dated(data.plans,items=>Array.isArray(items) && items.every(i=>knownItem(i) &&
+      object(i.values) && bool(i.done))),"训练计划");
+    check(Array.isArray(data.records),"训练记录");
+    const recordIds=new Set();
+    for(const r of data.records){
+      check(object(r) && text(r.id) && !recordIds.has(r.id) && dateKey(r.date) &&
+        Array.isArray(r.items) && r.items.length>0 && r.items.every(knownItem) &&
+        amount(r.total) && bool(r.claimed) && optional(r.rewardEligible,bool) &&
+        fields(r,["planned","paidTotal","balanceBeforeClaim","balanceAfterClaim"],amount) &&
+        (r.paidTotal??0)<=r.total && optional(r.minutes,metric),"训练明细");
+      if(r.rulesVersion!==undefined)checkVersion(r.rulesVersion,trainingRulesVersion);
+      recordIds.add(r.id);
+    }
+    check(fields(data,["reviewDays","plannedDays","checkins","dailyClaims"],days=>dated(days,bool)) &&
+      optional(data.durations,days=>dated(days,metric)) && optional(data.activityClaims,days=>dated(days,amount)),"每日记录");
+    const t=data.traveler;
+    if(t!==undefined)check(object(t) && text(t.name) && text(t.style) && Object.keys(travelerLooks).includes(t.style) &&
+      optional(t.equipment,list) && optional(t.levels,levels=>mapping(levels,amount)) &&
+      optional(t.breakthrough,n=>amount(n) && n<=travelerBreakthroughs.length),"旅人");
+    check(optional(data.inventory,bag=>mapping(bag,amount)) &&
+      optional(data.companion,c=>object(c) && amount(c.fed)) &&
+      optional(data.recentDraws,draws=>Array.isArray(draws) && draws.every(d=>object(d) &&
+        goodsById.has(d.id) && amount(d.qty) && amount(d.time))),"背包或伙伴");
+    if(data.adventure!==undefined)checkAdventure(data.adventure);
+  }
+  function envelope(raw){
+    let file;
+    try{file=JSON.parse(raw.trim());}
+    catch{throw new Error("无法读取 JSON，请检查备份文字是否完整。");}
+    check(object(file),"备份");
+    if(file.key!==key)throw new Error("存档键名不匹配，请选择 DayForge 导出的备份。");
+    checkVersion(file.version,version);
+    check(text(file.exportedAt) && Number.isFinite(Date.parse(file.exportedAt)) &&
+      new Date(file.exportedAt).toISOString()===file.exportedAt,"导出时间");
+    return file;
+  }
+  // 外部文件、粘贴文字及旧式 data 恢复点始终执行完整校验。
+  function decode(raw){
+    const file=envelope(raw);
+    validate(file.data);
+    return file;
+  }
+
+function previewOnly(){
+  if(location.origin!=="https://dayforge-fitness.pages.dev")return "请在原来的 DayForge 正式站标签页运行。";
+  let raw;
+  try{raw=localStorage.getItem(key);}catch{return "当前浏览器不允许读取本站存档。";}
+  if(raw===null)return "当前浏览器没有本站存档，请换回平时训练用的浏览器。";
+  let current;
+  try{current=JSON.parse(raw);}catch{return "主存档不是完整 JSON，请保留原浏览器数据。";}
+  try{
+    const backup=decode(encode(current)).data;
+    if(JSON.stringify(backup)!==JSON.stringify(current))return "往返内容不一致，请暂缓导入。";
+    if(raw!==localStorage.getItem(key))return "本次检查期间存档有变化，请稍后重试。";
+    return "只读预览通过 · 记录 "+backup.records.length+" 条 · 训练 "+trainingDays(backup.records).size+" 天 · 余额 "+backup.balance+" 分 · 旅人 "+(backup.traveler?.name??"未创建")+"。未执行导入。";
+  }catch(error){return "预览未通过 · "+(error.name==="Error"||error instanceof RangeError?error.message:"无法解析存档字段，请保留原存档。");}
+}
+
+const result = previewOnly();
+const passed = result.startsWith("只读预览通过");
+const missing = result.includes("没有本站存档");
+document.getElementById("state").textContent = passed ? "检查通过" : missing ? "未找到存档" : result.startsWith("预览未通过") ? "检查未通过" : "暂时无法检查";
+document.getElementById("result").textContent = result;
+document.getElementById("note").textContent = passed
+  ? "请核对这台设备上的数字。训练天数只算完成过动作的日期，和签到天数可能不同。"
+  : "请保留原数据，不要清缓存或重新建档。确认用的是平时打卡的微信或浏览器。";
+document.querySelector("section").className = passed ? "ok" : "warn";
+})();</script>
+</body></html>
