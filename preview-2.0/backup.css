@@ -1,0 +1,34 @@
+.backup-open{color:var(--green);font-size:14px;min-height:44px;font-weight:600;padding:8px 10px}
+#traveler .backup-open{margin-top:16px;width:100%}
+#backup{
+  width:min(470px,calc(100vw - 24px));max-width:none;
+  max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);
+  padding:clamp(16px,4vw,26px);background:#fffefa;color:var(--forest);
+  overscroll-behavior:contain;font-size:14px;line-height:1.6
+}
+#backup::backdrop{background:rgba(21,35,27,.55)}
+.backup-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#backup-title:focus{outline:none}
+#backup-close{width:44px;font-size:24px;line-height:1;border:0;color:var(--green);padding:0}
+#backup h3{margin:18px 0 0;border-top:1px solid var(--line);padding-top:16px;font-size:17px}
+#backup-start>h3:first-child{margin-top:10px}
+#backup p{margin:6px 0 12px;overflow-wrap:anywhere}
+#backup p.backup-note{color:var(--muted);font-size:13px;margin-top:10px}
+#backup button{min-height:44px;font-size:15px;font-weight:650}
+#backup button#backup-close{font-size:24px}
+#backup .backup-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#backup .backup-buttons button{padding:8px 4px}
+#backup-select,#backup-preview,#backup-restore{width:100%;color:var(--green);border-color:#bfc8b6}
+#backup-preview:not(:disabled){background:var(--forest);color:#fffefa}
+#backup-manual{margin-top:10px}
+#backup textarea{display:block;width:100%;margin:10px 0;resize:vertical;padding:10px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;font:16px/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
+#backup table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#backup td,#backup th{padding:11px 3px;border-bottom:1px solid var(--line);text-align:center;overflow-wrap:anywhere}
+#backup th:first-child{text-align:left;width:28%}
+#backup thead th{color:var(--green)}
+#backup tr>:last-child{background:#eef1e7;font-weight:700}
+#backup #backup-warning{margin:18px 0;color:var(--amber)}
+#backup #backup-status:empty{display:none}
+#backup #backup-status{margin:14px 0 0;background:#eff2e8;border-radius:8px;padding:10px;color:var(--forest)}
+#backup #backup-status.error{color:#8c3616;background:#fff0dd}
+#backup-next.final{background:#8c3616;border-color:#8c3616;color:white}
