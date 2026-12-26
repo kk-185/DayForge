@@ -7,7 +7,7 @@ function dayforgeId(){
 }
 
 const el = id => document.getElementById(id);
-const key = "liantu.lab.20261223.growth01";
+const key = (document.baseURI.indexOf("file:")===0?"dayforge.local.rc032.":"")+"liantu.lab.20261223.growth01";
 const today = new Date();
 function localDate(date) {
   return [date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"), String(date.getDate()).padStart(2,"0")].join("-");
@@ -491,7 +491,7 @@ const canCompleteReceipt = record => record.date===currentDay() && record.reward
 
 // historyCompleted 缺省为未选择，false 表示已选择保持进度，true 表示已补标。
 function needsLegacyReview(record,item,today) {
-  return record.date<today && !Object.hasOwn(record,"rulesVersion") &&
+  return record.date<today && !Object.prototype.hasOwnProperty.call(record,"rulesVersion") &&
     item.completed===false && item.historyCompleted===undefined &&
     Array.isArray(item.sets) && item.sets.length>0;
 }
@@ -730,7 +730,7 @@ const pageTitles={home:"今日训练",plan:"训练计划",calendar:"签到月历
   shop:"积分商城",draw:"补给抽取",traveler:"日光旅人",daily:"每日任务",companion:"伙伴",forge:"旅人强化",adventure:"旅人副本"};
 function render(){
   if(recoveryOnly)return;
-  document.title="炼途 DayForge 2.0 RC03.1 · "+(pageTitles[view]??pageTitles.home);
+  document.title="炼途 DayForge 2.0 RC03.2 · "+(pageTitles[view]??pageTitles.home);
   for(const id of ["home","plan","history","result","shop","daily","traveler","companion","calendar","forge","adventure"])el(id).hidden=id!==view;
   el("draw-page").hidden=view!=="draw";
   el("bookWallet").textContent=state.balance+" 积分";const navParent={draw:"shop",calendar:"home",daily:"home",forge:"traveler",adventure:"traveler",companion:"traveler"};
@@ -990,3 +990,4 @@ el("custom").onsubmit=async e=>{
 };
 el("date").onchange=renderPlan;el("search").oninput=()=>renderCards();
 el("period").onchange=renderHistory;document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>openView(b.dataset.view));
+if(typeof window!=="undefined"&&window.dfBoot)window.dfBoot.part("dayforge.js");

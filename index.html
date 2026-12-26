@@ -1,23 +1,126 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="df-starting">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>炼途 DayForge · 2.0 RC03.1 本地候选</title>
+  <title>炼途 DayForge · 2.0 RC03.2 独立体验</title>
+  <!-- 独立启动提示不依赖外链样式、外链脚本或浏览器存储。 -->
+<style>
+html.df-starting body>:not(#df-start):not(dialog[open]){visibility:hidden!important;pointer-events:none!important}
+#df-start{position:fixed;z-index:2147483640;top:0;right:0;bottom:0;left:0;overflow:auto;visibility:visible!important;box-sizing:border-box;background:#faf8ef;color:#263d35;text-align:left;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;padding:13vh 22px 40px;margin:0}
+#df-start[hidden],#df-start [hidden]{display:none!important}
+#df-start>div{width:100%;max-width:27em;margin:0 auto;border-top:2px solid #305343;padding:18px 0 8px}
+#df-start strong{font:700 16px/1.55 system-ui,sans-serif}
+#df-start h1{font:700 23px/1.45 system-ui,sans-serif;letter-spacing:0;margin:21px 0 6px;color:#203e31}
+#df-start p{margin:9px 0;color:#42574e;font:inherit}
+#df-start #df-code{font:14px/1.6 monospace;color:#825029;overflow-wrap:anywhere}
+#df-start button{display:inline-block;width:auto;padding:11px 22px;background:#254738;color:#fffdf3;border:none;border-radius:6px;font:bold 16px/1.5 system-ui,sans-serif;min-height:48px;margin:13px 0;cursor:pointer;box-shadow:none}
+#df-start button:focus-visible{outline:3px solid #a46125;outline-offset:4px}
+@media(max-height:480px){#df-start{padding-top:17px}#df-start h1{margin-top:10px}}
+</style>
+<script>
+(function(w,d){
+  'use strict';
+  var js=["exercises.js", "locking.js", "journey.js", "dayforge.js", "sets.js", "traveler.js", "journal.js", "adventure.js", "companion.js", "market.js", "backup.js", "receipt.js", "notebook.js"],css=["tokens.css", "dayforge.css", "market.css", "traveler.css", "journal.css", "adventure.css", "backup.css", "home.css", "rc02.css"],received={},complete=false,failure='',begin,started=false,elapsed=false;
+  var slowTimer=w.setTimeout(function(){elapsed=true;paint()},6000);
+  function el(id){return d.getElementById(id)}
+  function missing(list){
+    for(var i=0;i<list.length;i++)if(!received[list[i]])return list[i];
+    return '';
+  }
+  function name(path){
+    var n=(path||'').split('/').pop().split('?')[0].split('#')[0];
+    return js.indexOf(n)>=0||css.indexOf(n)>=0?n:'';
+  }
+  function paint(){
+    var box=el('df-start');
+    if(!box||complete)return;
+    var slow=elapsed&&!failure;
+    if(!slow&&!failure)return;
+    var unsupported=failure.indexOf('WEBVIEW')===0;
+    el('df-title').textContent=slow?'训练手记还在加载':unsupported?'当前浏览器暂时无法打开手记':'训练手记没有加载完整';
+    el('df-lead').textContent=slow?'可以继续等待，或切换网络后重试。':unsupported?'请更新浏览器，或用系统浏览器打开同一链接。':'请检查网络后重试。仍打不开时，可以换用系统浏览器或另一种网络。';
+    el('df-code').textContent=failure||'WAIT / '+(missing(css)||missing(js)||'手记');
+    el('df-more').hidden=false;
+  }
+  function stop(reason){
+    if(complete||failure)return;
+    failure=reason;clearTimeout(slowTimer);paint();
+  }
+  function ready(){
+    if(failure||complete)return;
+    clearTimeout(slowTimer);complete=true;
+    el('df-start').hidden=true;d.documentElement.classList.remove('df-starting');
+    w.removeEventListener('error',onerror,true);
+    w.removeEventListener('unhandledrejection',rejection);
+    w.dispatchEvent(new Event('dayforge-view-ready'));
+  }
+  function launch(){
+    if(started||!begin||failure||missing(css))return;
+    var absent=missing(js);
+    if(absent)return stop('PART / '+absent);
+    started=true;
+    try{begin()}catch(e){stop('INIT / 手记')}
+  }
+  function part(file){received[file]=true;paint()}
+  function onerror(event){
+    var node=event.target,n=name(node&&(node.src||node.href)||event.filename);
+    if(node===w&&n&&js.indexOf(missing(js))>=0&&js.indexOf(missing(js))<js.indexOf(n))return stop('PART / '+missing(js));
+    if(n)stop((node===w?'SCRIPT / ':'LOAD / ')+n);
+  }
+  function rejection(){stop('INIT / 页面')}
+  w.addEventListener('error',onerror,true);
+  w.addEventListener('unhandledrejection',rejection);
+  d.addEventListener('load',function(event){
+    var link=event.target;
+    if(link.tagName!=='LINK'||link.rel!=='stylesheet')return;
+    var n=name(link.href);if(!n)return;
+    link.media='all';part(n);launch();
+  },true);
+  d.addEventListener('DOMContentLoaded',function(){
+    if(!begin&&!complete)stop('PART / '+(missing(js)||'notebook.js'));
+    paint();
+  });
+  w.dfBoot={part:part,enter:function(init){part('notebook.js');begin=init;launch()},ready:ready,stop:stop,
+    mount:function(){el('df-retry').onclick=function(){w.location.reload()};paint()}};
+  // 这些能力参与原有动作键名、弹窗和手记渲染。缺失时绝不能把有效存档标为损坏。
+  if(typeof w.TextEncoder!=='function')stop('WEBVIEW / TextEncoder');
+  else if(typeof w.matchMedia!=='function')stop('WEBVIEW / matchMedia');
+  else if(typeof d.createElement('dialog').showModal!=='function')stop('WEBVIEW / dialog');
+  else if(!('srcdoc' in d.createElement('iframe')))stop('WEBVIEW / srcdoc');
+  if(!Element.prototype.replaceChildren)Object.defineProperty(Element.prototype,'replaceChildren',{configurable:true,writable:true,value:function(){
+    while(this.firstChild)this.removeChild(this.firstChild);
+    this.append.apply(this,arguments);
+  }});
+})(window,document);
+</script>
   <link rel="icon" href="assets/brand/dawn.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="tokens.css">
-  <link rel="stylesheet" href="dayforge.css">
-  <script defer src="scene.js"></script><script defer src="exercises.js"></script><script defer src="locking.js"></script><script defer src="journey.js"></script><script defer src="dayforge.js"></script><script defer src="sets.js"></script><script defer src="traveler.js"></script><script defer src="journal.js"></script><script defer src="adventure.js"></script><script defer src="companion.js"></script><script defer src="market.js"></script>
-  <link rel="stylesheet" href="market.css">
-  <link rel="stylesheet" href="traveler.css">
-  <link rel="stylesheet" href="journal.css">
-  <link rel="stylesheet" href="adventure.css">
-  <link rel="stylesheet" href="backup.css">
-  <link rel="stylesheet" href="home.css">
-  <script defer src="backup.js"></script>
-<script defer src="receipt.js"></script>
-<script defer src="notebook.js"></script>
-<style>html{scroll-padding-top:48px}body.writing{overflow:hidden} body.writing> :not(#notebook,dialog){visibility:hidden}#notebook{position:fixed;inset:0;width:100%;height:100%;border:none;z-index:99999;background:#e5e9df}#toNotebook{position:sticky;top:0;z-index:10000;width:100%;background:#253e35;color:#fff9e9;min-height:42px;font-weight:bold}#notebook[hidden],#toNotebook[hidden]{display:none}</style><style>#bookBack{position:sticky;top:0;display:flex;z-index:10000;background:#253e35}#bookBack button{flex:1;border-radius:0;background:none;color:#fff9e9;min-height:44px;font-weight:bold}#bookBack button[hidden]{display:none}#bookBack #backCamp{border-right:1px solid #fff9e950}</style><link rel="stylesheet" href="rc02.css"></head>
-<body><iframe hidden title="炼途手记" id="notebook"></iframe>
+  <link rel="stylesheet" media="print" href="tokens.css?df=032a">
+  <link rel="stylesheet" media="print" href="dayforge.css?df=032a">
+  <script defer src="exercises.js?df=032a"></script><script defer src="locking.js?df=032a"></script><script defer src="journey.js?df=032a"></script><script defer src="dayforge.js?df=032a"></script><script defer src="sets.js?df=032a"></script><script defer src="traveler.js?df=032a"></script><script defer src="journal.js?df=032a"></script><script defer src="adventure.js?df=032a"></script><script defer src="companion.js?df=032a"></script><script defer src="market.js?df=032a"></script>
+  <link rel="stylesheet" media="print" href="market.css?df=032a">
+  <link rel="stylesheet" media="print" href="traveler.css?df=032a">
+  <link rel="stylesheet" media="print" href="journal.css?df=032a">
+  <link rel="stylesheet" media="print" href="adventure.css?df=032a">
+  <link rel="stylesheet" media="print" href="backup.css?df=032a">
+  <link rel="stylesheet" media="print" href="home.css?df=032a">
+  <script defer src="backup.js?df=032a"></script>
+<script defer src="receipt.js?df=032a"></script>
+
+<script defer src="notebook.js?df=032a"></script>
+<style>html{scroll-padding-top:48px}body.writing{overflow:hidden} body.writing> :not(#notebook,dialog){visibility:hidden}#notebook{position:fixed;inset:0;width:100%;height:100%;border:none;z-index:99999;background:#e5e9df}#toNotebook{position:sticky;top:0;z-index:10000;width:100%;background:#253e35;color:#fff9e9;min-height:42px;font-weight:bold}#notebook[hidden],#toNotebook[hidden]{display:none}</style><style>#bookBack{position:sticky;top:0;display:flex;z-index:10000;background:#253e35}#bookBack button{flex:1;border-radius:0;background:none;color:#fff9e9;min-height:44px;font-weight:bold}#bookBack button[hidden]{display:none}#bookBack #backCamp{border-right:1px solid #fff9e950}</style><link rel="stylesheet" media="print" href="rc02.css?df=032a"></head>
+<body><div id="df-start" role="status" aria-live="polite">
+ <div>
+  <strong>炼途 DayForge</strong>
+  <h1 id="df-title">正在打开训练手记…</h1>
+  <p id="df-lead"></p>
+  <div id="df-more" hidden>
+   <p id="df-code"></p>
+   <p>记录保存在原浏览器里，请勿清除站点数据。换浏览器后，已有记录可能暂时看不到。</p>
+   <button id="df-retry" type="button">重新加载</button>
+  </div>
+  <noscript>此页面需要 JavaScript。请在支持脚本的浏览器中打开同一链接。保留原浏览器的站点数据。</noscript>
+ </div>
+</div><script>if(window.dfBoot)window.dfBoot.mount()</script><iframe hidden title="炼途手记" id="notebook"></iframe>
   <p id="save-alert" role="alert" hidden></p>
   <header>
     <div class="header-inner">
@@ -66,26 +169,26 @@
           <div class="home-rule">
             <h2 id="home-role">日光旅人</h2>
             <button id="home-avatar" data-view="traveler">
-              <img id="home-portrait" alt="" width="36" height="36">
+              <img loading="lazy" id="home-portrait" alt="" width="36" height="36">
               <span id="home-player"></span>
             </button>
           </div>
           <p id="home-role-hint" hidden>角色可选，不创建也能记录训练。</p>
           <div class="home-entries">
             <button class="home-entry" data-view="calendar">
-              <img src="assets/home/sign-stamp.webp" alt="" width="54" height="54">
+              <img loading="lazy" src="assets/home/sign-stamp.webp" alt="" width="54" height="54">
               <span><strong>签到月历</strong><small id="home-check-status"></small></span>
             </button>
             <button class="home-entry" id="home-tasks">
-              <img src="assets/home/task-notebook.webp" alt="" width="54" height="54">
+              <img loading="lazy" src="assets/home/task-notebook.webp" alt="" width="54" height="54">
               <span><strong>每日任务</strong><small id="home-activity"></small></span>
             </button>
             <button class="home-entry" data-view="forge">
-              <img src="assets/home/stone.webp" alt="" width="54" height="54">
+              <img loading="lazy" src="assets/pixels/stone.png" alt="" width="54" height="54">
               <span><strong>旅人强化</strong><small id="home-stones"></small></span>
             </button>
             <button class="home-entry" data-view="adventure">
-              <img src="assets/home/dungeon-arch.webp" alt="" width="54" height="54">
+              <img loading="lazy" src="assets/home/dungeon-arch.webp" alt="" width="54" height="54">
               <span><strong>旅人副本</strong><small id="home-adventure"></small></span>
             </button>
           </div>
@@ -99,13 +202,13 @@
         <div class="calendar-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
         <div id="calendar-days" role="group" aria-label="选择日期"></div>
         <div class="calendar-key"><span>☼ 已签到</span><span>● 有训练</span></div>
-      </article><aside class="sheet day-detail"><img class="stamp-art" src="assets/calendar/sun-medal.webp" alt="" width="88" height="88"><small id="calendar-count"></small><h2 id="day-heading"></h2><p id="day-state"></p><ul id="day-records"></ul><button id="sign-today" class="primary">领取 5 积分并盖章</button></aside></div>
+      </article><aside class="sheet day-detail"><img loading="lazy" class="stamp-art" src="assets/pixels/medal.png" alt="" width="88" height="88"><small id="calendar-count"></small><h2 id="day-heading"></h2><p id="day-state"></p><ul id="day-records"></ul><button id="sign-today" class="primary">领取 5 积分并盖章</button></aside></div>
     </section>
     <section id="forge" class="journal-page" aria-labelledby="forge-heading" hidden>
       <button class="nav-prev text-link" data-view="traveler">旅人</button><h1 id="forge-heading">旅人强化</h1>
-      <div class="forge-layout"><figure class="forge-stage"><img id="forge-art" alt=""><figcaption id="forge-caption"></figcaption></figure>
+      <div class="forge-layout"><figure class="forge-stage"><img loading="lazy" id="forge-art" alt=""><figcaption id="forge-caption"></figcaption></figure>
         <article class="sheet forge-controls"><h2>选择强化对象</h2><div id="forge-targets" role="group" aria-label="强化对象"></div>
-          <div class="forge-cost" id="forge-cost"><img id="forge-cost-art" src="assets/market/stone.webp" alt=""><div><strong id="forge-cost-name">强化石 × 1</strong><small id="forge-stock"></small></div></div>
+          <div class="forge-cost" id="forge-cost"><img loading="lazy" id="forge-cost-art" src="assets/pixels/stone.png" alt=""><div><strong id="forge-cost-name">强化石 × 1</strong><small id="forge-stock"></small></div></div>
           <p id="forge-state" role="status"></p><p id="forge-impact" hidden></p><button id="forge-action" class="primary"></button>
           <div class="actions"><button data-view="adventure" class="nav-next text-link">查看副本</button><button data-view="shop" class="nav-next text-link">前往积分商城</button></div>
         </article></div>
@@ -150,7 +253,7 @@
       </article>
       <article class="sheet result-rewards" aria-labelledby="result-rewards-heading">
         <h2 id="result-rewards-heading">本场训练积分</h2>
-        <div class="result-points"><img id="receipt-stamp" src="assets/home/sign-stamp.webp" alt="" width="44" height="44" hidden><p id="total"></p></div>
+        <div class="result-points"><img loading="lazy" id="receipt-stamp" src="assets/home/sign-stamp.webp" alt="" width="44" height="44" hidden><p id="total"></p></div>
         <p id="result-balance" hidden></p>
         <div class="actions"><button id="claim" class="primary">领取奖励</button><button data-view="shop" id="visit">去积分商城</button><button id="daily-link">查看每日任务</button><button data-view="history">查看运动记录</button></div>
         <div id="result-adventure" class="adventure-receipt" hidden><p id="result-attack"></p><button class="text-link nav-next" data-view="adventure">查看副本</button></div>
@@ -160,7 +263,7 @@
     <section id="traveler" hidden aria-labelledby="traveler-heading">
       <div class="traveler-layout">
         <figure class="traveler-plate">
-          <img id="traveler-art" alt="">
+          <img loading="lazy" id="traveler-art" alt="">
           <figcaption id="traveler-caption"></figcaption>
         </figure>
         <div class="traveler-controls">
@@ -203,7 +306,7 @@
             <p id="companion-next"></p>
           </div>
           <div class="companion-stock-row">
-            <img src="assets/market/seed.webp" width="32" height="32" alt="">
+            <img loading="lazy" src="assets/pixels/seed.png" width="32" height="32" alt="">
             <p id="companion-stock"></p>
           </div>
           <div class="companion-actions">
@@ -218,7 +321,7 @@
       <h1 id="adventure-heading" tabindex="-1">旅人副本</h1>
       <div class="adventure-layout">
         <article class="sheet encounter">
-          <figure class="encounter-art"><img id="encounter-image" alt="" width="720" height="480"></figure>
+          <figure class="encounter-art"><img loading="lazy" id="encounter-image" alt="" width="720" height="480"></figure>
           <div class="encounter-content">
             <div class="encounter-title"><h2 id="encounter-name"></h2><small id="encounter-state"></small></div>
             <p id="encounter-intro"></p>
@@ -255,7 +358,7 @@
             <p>保存当天训练后可出战一次。每个已完成的动作推进一个回合，最多 6 个。再次打开副本时，会补结算今天之前最近一次待出战的训练。休息日保留进度。</p>
           </article>
           <article class="sheet expedition-card encounter-prize">
-            <img src="assets/market/chest.webp" alt="" width="64" height="64">
+            <img loading="lazy" src="assets/pixels/chest.png" alt="" width="64" height="64">
             <div><h2>首通奖励</h2><p id="encounter-prize"></p></div>
           </article>
         </aside>
@@ -300,7 +403,7 @@
           <div id="stock-list"></div>
         </article>
         <aside class="market-side">
-          <article class="supply-promo"><img src="assets/market/chest.webp" alt=""><h2>日光补给箱</h2><p>15 积分一次，可能开出成组材料。</p><a href="#draw" class="nav-next market-link">查看奖池与抽取</a></article>
+          <article class="supply-promo"><img loading="lazy" src="assets/pixels/chest.png" alt=""><h2>日光补给箱</h2><p>15 积分一次，可能开出成组材料。</p><a href="#draw" class="nav-next market-link">查看奖池与抽取</a></article>
           <article class="sheet bag"><h2>我的背包</h2><div id="bag-list"></div>
             <button type="button" data-view="companion" id="bag-companion" class="nav-next text-link" hidden>查看训练伙伴</button>
             <a class="nav-next store-link" href="#traveler">查看旅人装备</a>
@@ -314,7 +417,7 @@
       <div class="market-head"><div><small>日光旅人补给站</small><h1>补给抽取</h1></div><div class="purse"><span>积分余额</span><strong id="draw-balance"></strong></div></div>
       <div class="draw-layout">
         <article class="draw-stage">
-          <img id="draw-art" src="assets/market/chest.webp" alt=""><div class="draw-copy" aria-live="polite"><h2 id="draw-title">日光补给箱</h2><p id="draw-meta">每次抽取一份材料，直接存入背包。</p></div>
+          <img loading="lazy" id="draw-art" src="assets/pixels/chest.png" alt=""><div class="draw-copy" aria-live="polite"><h2 id="draw-title">日光补给箱</h2><p id="draw-meta">每次抽取一份材料，直接存入背包。</p></div>
           <button class="primary" id="draw">15 积分抽一次</button><span id="draw-shortfall"></span>
           <button type="button" data-view="companion" id="draw-companion" class="nav-next" hidden>查看训练伙伴</button>
         </article>
@@ -329,7 +432,7 @@
       <button id="backup-close" aria-label="关闭存档窗口">×</button>
     </div>
     <div id="backup-start">
-      <h3>备份当前存档 · 本地试用 2.0 RC03.1</h3>
+      <h3>备份当前存档 · 此浏览器 2.0 RC03.2</h3>
       <p id="backup-summary"></p>
       <div class="backup-buttons">
         <button id="backup-download" class="primary">下载文件</button>
@@ -396,7 +499,7 @@
       <div class="set-buttons"><button type="button" id="set-back">返回训练</button><button class="primary" id="set-submit">记下这组</button></div>
     </form>
   </dialog>
-  <dialog id="welcome-calendar" aria-labelledby="welcome-title"><div class="welcome-cover"><div><h2 id="welcome-title">每日签到</h2><p>每日 5 积分 · 休息日也能领</p></div><img src="assets/calendar/sun-medal.webp" alt="" width="88" height="88"></div><div id="welcome-body"></div><div class="welcome-footer"><button id="close-welcome">稍后签到</button></div></dialog>
+  <dialog id="welcome-calendar" aria-labelledby="welcome-title"><div class="welcome-cover"><div><h2 id="welcome-title">每日签到</h2><p>每日 5 积分 · 休息日也能领</p></div><img loading="lazy" src="assets/pixels/medal.png" alt="" width="88" height="88"></div><div id="welcome-body"></div><div class="welcome-footer"><button id="close-welcome">稍后签到</button></div></dialog>
   <dialog id="dayforge-guide" aria-labelledby="guide-heading">
     <div class="guide-head"><h2 id="guide-heading">炼途 DayForge 使用说明</h2><button id="close-guide" autofocus>关闭</button></div>
     <ul class="guide-steps">
@@ -428,7 +531,7 @@
       <div class="actions"><button id="close-editor" type="button">取消</button><button class="primary">保存卡片</button></div>
     </form>
   </dialog>
-  <dialog id="order" aria-labelledby="order-title"><img id="order-art" alt=""><h2 id="order-title"></h2><p id="order-cost"></p><div class="actions"><button id="cancel">取消</button><button class="primary" id="confirm"></button></div></dialog>
+  <dialog id="order" aria-labelledby="order-title"><img loading="lazy" id="order-art" alt=""><h2 id="order-title"></h2><p id="order-cost"></p><div class="actions"><button id="cancel">取消</button><button class="primary" id="confirm"></button></div></dialog>
   <div id="toast" role="status"></div>
-</body>
+<script async src="item-art.js?df=032a"></script></body>
 </html>

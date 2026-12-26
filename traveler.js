@@ -35,7 +35,13 @@ function renderResultTraveler() {
   face.alt = "";
   face.src = travelerImage(traveler.style, equippedItems(), true);
   button.replaceChildren(face, node("span", traveler.name));
-  button.setAttribute("aria-label","查看旅人 "+traveler.name);
+  const withFox=(state.companion?.fed??0)>0;
+  if(withFox){
+    const fox=node("i","","pixelFox");
+    fox.setAttribute("aria-hidden","true");
+    button.append(fox);
+  }
+  button.setAttribute("aria-label","查看旅人 "+traveler.name+(withFox?"，与松尾狐同行":""));
 }
 
 function renderWardrobe(equipped) {
@@ -121,6 +127,7 @@ for (const [id,title] of Object.entries(travelerLooks)) {
   radio.type = "radio"; radio.name = "traveler-style"; radio.value = id;
   const choice = node("span","","look-choice");
   const face = node("img");
+  face.loading = "lazy";
   face.src = travelerImage(id,[],true); face.alt = "";
   choice.append(face,node("span",title));
   radio.onchange = () => {travelerDraft.style=id;renderTraveler();};
@@ -164,3 +171,4 @@ el("traveler-form").onsubmit = async e => {
     el("edit-look").focus({preventScroll:true});
   }
 };
+if(typeof window!=="undefined"&&window.dfBoot)window.dfBoot.part("traveler.js");

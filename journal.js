@@ -236,7 +236,8 @@ function homeSession(record) {
 
 function renderHome() {
   const traveler=state.traveler;
-  el("home-portrait").src=travelerImage(traveler?.style || "sun",equippedItems(),true);
+  el("home-portrait").hidden=!traveler;
+  if(traveler)el("home-portrait").src=travelerImage(traveler.style,equippedItems(),true);
   el("home-player").textContent=traveler ? traveler.name : "创建角色";
   el("home-role-hint").hidden=Boolean(traveler);
   const profileLabel=traveler ? "查看日光旅人 "+traveler.name : "创建角色，成为日光旅人";
@@ -372,12 +373,12 @@ const welcome = el("welcome-calendar");
 function welcomeToday() {
   const key=currentDay();
   if(welcome.open || document.querySelector("dialog[open]") || state.checkins?.[key]) return;
-  try{if(localStorage.getItem("liantu.lab.growth01.welcome")===key)return;}catch{return;}
+  try{if(localStorage.getItem((document.baseURI.indexOf("file:")===0?"dayforge.local.rc032.":"")+"liantu.lab.growth01.welcome")===key)return;}catch{return;}
   selectedDay=key;
   el("welcome-body").append(calendarLayout);
   renderCalendar();
   welcome.showModal();
-  try{localStorage.setItem("liantu.lab.growth01.welcome",key);}catch{ /* 不影响实际签到 */ }
+  try{localStorage.setItem((document.baseURI.indexOf("file:")===0?"dayforge.local.rc032.":"")+"liantu.lab.growth01.welcome",key);}catch{ /* 不影响实际签到 */ }
 }
 el("close-welcome").onclick=()=>{
   welcome.close();
@@ -472,10 +473,10 @@ function renderForge() {
   const atCap=isPerson && canUpgrade && level>=cap;
   const equipmentAtCap=!isPerson && canUpgrade && level>=equipmentEffectLevelCap;
   const step=atCap ? travelerBreakthroughs[tier] : null;
-  el("forge-art").src = isPerson ? travelerImage(traveler?.style || "sun",equippedItems()) : gearIcon(forgeTarget);
-  el("forge-art").alt = name;
-  el("forge-art").classList.toggle("equipment",!isPerson);
-  el("forge-caption").textContent = name+(canUpgrade?" · Lv."+level:"");
+  el("forge-art").src = isPerson ? (traveler ? travelerImage(traveler.style,equippedItems()) : gearIcon("stone")) : gearIcon(forgeTarget);
+  el("forge-art").alt = isPerson&&!traveler?"强化石":name;
+  el("forge-art").classList.toggle("equipment",!isPerson||!traveler);
+  el("forge-caption").textContent = isPerson&&!traveler?"尚未创建旅人":name+(canUpgrade?" · Lv."+level:"");
   el("forge-targets").replaceChildren(...["traveler",...wearableItems].map(id => {
     const button=node("button",id==="traveler"?"旅人":goodsById.get(id).name);
     button.setAttribute("aria-pressed",String(id===forgeTarget));
@@ -483,7 +484,7 @@ function renderForge() {
     button.onclick=()=>{forgeTarget=id;renderForge();el("forge-targets").querySelector('[aria-pressed=true]').focus({preventScroll:true});};
     return button;
   }));
-  el("forge-cost-art").src="assets/market/"+(step ? "rune" : "stone")+".webp";
+  el("forge-cost-art").src=gearIcon(step ? "rune" : "stone");
   el("forge-cost").hidden=equipmentAtCap || (atCap && !step);
   el("forge-cost-name").textContent=step ? "突破符石 × "+step.runes : "强化石 × 1";
   el("forge-stock").textContent="背包持有 "+owned(step ? "rune" : "stone")+" 枚";
@@ -558,9 +559,10 @@ function refreshDay() {
 window.addEventListener("focus",refreshDay);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden) refreshDay();});
 setInterval(refreshDay,60000);
-window.addEventListener("DOMContentLoaded",()=>{
+window.addEventListener("dayforge-view-ready",()=>{
   if(recoveryOnly)return;
   if(view==="history")markHistoryVisit();
   prepareAdventure();
 
 });
+if(typeof window!=="undefined"&&window.dfBoot)window.dfBoot.part("journal.js");

@@ -2,7 +2,7 @@
 
 // 原版子页也可独立刷新。偏好由外层持有，系统减少动效始终优先。
 const siteMotion=(()=>{
-  const storageKey="liantu.lab.growth01.motion";
+  const storageKey=(document.baseURI.indexOf("file:")===0?"dayforge.local.rc032.":"")+"liantu.lab.growth01.motion";
   const media=matchMedia("(prefers-reduced-motion: reduce)");
   let optedIn=true;
   try{optedIn=localStorage.getItem(storageKey)!=="off"}catch{}
@@ -79,3 +79,4 @@ function journeyEffect(old,now){
     {duration:620,easing:"steps(12)",fill:"forwards",id:"journey-spark"});
   a.onfinish=a.oncancel=()=>heart.remove();
 }
+if(typeof window!=="undefined"&&window.dfBoot)window.dfBoot.part("journey.js");

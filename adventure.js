@@ -70,7 +70,7 @@ function adventureMoves(records) {
       if (seen.has(identity)) continue;
       seen.add(identity);
       moves.push(item);
-      if (recordIds.at(-1)!==record.id) recordIds.push(record.id);
+      if (recordIds.slice(-1)[0]!==record.id) recordIds.push(record.id);
       if (moves.length===adventureTurnLimit) return {moves,recordIds};
     }
   }
@@ -358,7 +358,7 @@ function adventurePowerSummary(power) {
 function renderAdventureReceipt(record) {
   const adventure=state.adventure, attack=adventure?.attacks[record.date];
   const used=attack?.recordId===record.id || attack?.recordIds?.includes(record.id);
-  const allCleared=adventure?.runs[encounters.at(-1).id]?.claimed;
+  const allCleared=adventure?.runs[encounters.slice(-1)[0].id]?.claimed;
   const canStart=!attack && !allCleared && record.rewardEligible!==false && record.date===currentDay() && hasCompletedAction(record);
   el("result-adventure").hidden=!used && !canStart;
   if(used){
@@ -371,3 +371,4 @@ function renderAdventureReceipt(record) {
 }
 
 el("encounter-log").onclick=()=>startToday(true);
+if(typeof window!=="undefined"&&window.dfBoot)window.dfBoot.part("adventure.js");

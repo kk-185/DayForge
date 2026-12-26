@@ -6,7 +6,7 @@ const companionStages = [
   {fed:3, name:"亲近", description:"松尾狐听见你回来，会跑到营地入口迎接。"},
   {fed:6, name:"默契", description:"松尾狐已经习惯陪你出发，会在收拾好装备后等你。"}
 ];
-const companionFinalStage = companionStages.at(-1);
+const companionFinalStage = companionStages.slice(-1)[0];
 
 function renderCompanion() {
   const fed = state.companion?.fed ?? 0;
@@ -49,3 +49,4 @@ el("companion-feed").onclick = () => {
     return "已喂养松尾狐 · 成长进度 +1";
   });
 };
+if(typeof window!=="undefined"&&window.dfBoot)window.dfBoot.part("companion.js");

@@ -71,7 +71,7 @@ function renderDraw() {
   el("draw-balance").textContent=state.balance+" 分";
   el("draw").disabled=state.balance<drawCost;
   el("draw-shortfall").textContent=state.balance<drawCost?"还差 "+(drawCost-state.balance)+" 积分":"";
-  el("draw-art").src="assets/market/"+(revealed?.id??"chest")+".webp";
+  el("draw-art").src=gearIcon(revealed?.id??"chest");
   el("draw-title").textContent=revealed?"抽得"+goodsById.get(revealed.id).name+" × "+revealed.qty:"日光补给箱";
   el("draw-companion").hidden=revealed?.id!=="seed";
   el("draw-meta").textContent=revealed?"已存入背包，目前持有 "+owned(revealed.id)+" 件。"+goodsById.get(revealed.id).usage+"。":"每次抽取一份材料，抽中后直接存入背包。";
@@ -95,7 +95,7 @@ function order(item) {
   pendingOrder=isDraw?"draw":item.id;
   const price=isDraw?drawCost:item.price;
   const alreadyOwned=item&&uniqueItem(item)&&owned(item.id)>0;
-  el("order-art").src="assets/market/"+(isDraw?"chest":item.id)+".webp";
+  el("order-art").src=gearIcon(isDraw?"chest":item.id);
   el("order-title").textContent=isDraw?"打开日光补给箱":item.name;
   const description=isDraw?"随机获得本页奖池中的一份材料。":"用途："+item.usage+"。";
   el("order-cost").textContent=description+" 本次消耗 "+price+" 积分，当前余额 "+state.balance+" 积分。";
@@ -140,4 +140,5 @@ el("confirm").onclick=()=>{
 };
 renderStoredView();
 
-function gearIcon(id){return ["wrap","cloak"].includes(id)?"assets/pixels/"+id+".png":"assets/market/"+id+".webp"}
+function gearIcon(id){return "assets/pixels/"+id+".png"}
+if(typeof window!=="undefined"&&window.dfBoot)window.dfBoot.part("market.js");

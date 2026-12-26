@@ -88,3 +88,4 @@ function staleField(){
 function checkField(current,expected){
   if(String(current??"")!==String(expected??""))staleField();
 }
+if(typeof window!=="undefined"&&window.dfBoot)window.dfBoot.part("locking.js");

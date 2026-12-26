@@ -68,3 +68,4 @@ function showTrainingFacts(r){
   }
   if(reason)target.append(node('p',reason,'receipt-explanation'));
 }
+if(typeof window!=="undefined"&&window.dfBoot)window.dfBoot.part("receipt.js");

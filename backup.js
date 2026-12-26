@@ -199,7 +199,8 @@ const {read,loadForDisplay,saveState,initializeStoredView}=(() => {
   function initializeStoredView(){
     state=loadForDisplay();
     view=routeFromHash();
-    renderStoredView();
+    // 首页始终由手记呈现，不在背后再绘制一次已隐藏的旧版首页。
+    if(view!=="home")renderStoredView();
     try{lastBackup=localStorage.getItem(previousKey);}catch{ /* 恢复窗口另行提示 */ }
     if(recoveryOnly)offerRecovery();
   }
@@ -222,7 +223,7 @@ const {read,loadForDisplay,saveState,initializeStoredView}=(() => {
   }
   function candidate(raw,restore){
     const file=restore ? envelope(raw) : decode(raw);
-    if(restore && Object.hasOwn(file,"raw")){
+    if(restore && Object.prototype.hasOwnProperty.call(file,"raw")){
       check(file.raw===null || typeof file.raw==="string","恢复点");
       let data;
       try{data=file.raw===null ? blank() : JSON.parse(file.raw);}
@@ -310,8 +311,8 @@ const {read,loadForDisplay,saveState,initializeStoredView}=(() => {
     const blob=new Blob([value],{type:recoveryOnly?"text/plain":"application/json"});
     const link=node("a");
     link.href=URL.createObjectURL(blob);
-    const time=new Date().toTimeString().slice(0,8).replaceAll(":","");
-    link.download="DayForge-2.0-RC03.1-候选-"+currentDay()+"-"+time+(recoveryOnly?"-原文.txt":".json");
+    const time=new Date().toTimeString().slice(0,8).replace(/:/g,"");
+    link.download="DayForge-2.0-RC03.2-候选-"+currentDay()+"-"+time+(recoveryOnly?"-原文.txt":".json");
     dialog.append(link);
     link.click();
     link.remove();
@@ -423,7 +424,7 @@ const {read,loadForDisplay,saveState,initializeStoredView}=(() => {
   next.onclick=async()=>{
     if(!pending)return;
     if(!next.classList.contains("final")){
-      el("backup-title").textContent="确认覆盖本地 2.0 RC03.1 存档？";
+      el("backup-title").textContent="确认覆盖本地 2.0 RC03.2 存档？";
       el("backup-warning").textContent=pending.issue+"覆盖前会自动备份当前存档。本浏览器仅保留最近一次覆盖前的备份。";
       next.classList.add("final");
       next.textContent="确认覆盖";
@@ -480,4 +481,4 @@ const {read,loadForDisplay,saveState,initializeStoredView}=(() => {
   });
   return {read,loadForDisplay,saveState,initializeStoredView};
 })();
-
+if(typeof window!=="undefined"&&window.dfBoot)window.dfBoot.part("backup.js");

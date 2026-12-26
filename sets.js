@@ -50,7 +50,7 @@ function fillSetForm() {
   if(!setSession)return;
   const entry=sessionEntry(setSession);
   if(!entry)return;
-  const source=setSession.editing || entry.sets?.at(-1);
+  const source=setSession.editing || entry.sets?.slice(-1)[0];
   el("set-reps").value=source?.reps ?? entry.values["次／组"] ?? "";
   el("set-weight").value=source?.weight ?? entry.values.kg ?? "";
   el("set-reps").dataset.saved=source?.reps??entry.values["次／组"]??"";
@@ -127,3 +127,4 @@ setDialog.addEventListener("close",()=>{
   setSession=null;
   if(view==="plan" && session)el("list").querySelector('[data-sets="'+CSS.escape(session.exercise)+'"]')?.focus({preventScroll:true});
 });
+if(typeof window!=="undefined"&&window.dfBoot)window.dfBoot.part("sets.js");
