@@ -5,6 +5,15 @@ const currentDay = () => localDate(new Date());
 function dayDate(key) { return new Date(key+"T12:00:00"); }
 function savedOn(key) { return state.records.filter(record => record.date === key); }
 function hasCompletedAction(record) { return record.items.some(item => item.completed !== false); }
+// 统计与奖励分开，旧记录缺少 completed 时延续原有完成口径。
+function countsAsTraining(item) { return item.completed !== false || item.historyCompleted === true; }
+function trainingDays(records) {
+  const days = new Set();
+  for (const record of records) {
+    if (record.items.some(countsAsTraining)) days.add(record.date);
+  }
+  return days;
+}
 function rewardRecords(key) { return savedOn(key).filter(record => record.rewardEligible !== false && hasCompletedAction(record)); }
 
 function pendingTraining(day) {
@@ -24,36 +33,111 @@ function recordLink(record) {
   return button;
 }
 
+function recordListItem(record) {
+  const li = node("li");
+  li.append(recordLink(record));
+  if (!record.items.every(countsAsTraining)) {
+    li.append(node("small",record.items.some(countsAsTraining) ? "含未完成动作" : "仅保存进度"));
+  }
+  return li;
+}
+
 const weekNumber = new Intl.NumberFormat("zh-CN", {maximumFractionDigits:2});
+
+// 内置徒手动作按组判断。器械动作和自建动作不凭空白重量猜测为自重。
+const bodyweightIds=new Set(["pullUp","crunch","legRaise","dip","backExt",
+  "bulgarianSplit","squat","wallPush","kneePush","bridge","calfRaise","kneeRaise","deadBug"]);
+function trainingMetrics(items) {
+  let groups=0,volume=null,bodyweight=0,partial=false,hasWeight=false,minutes=0,strength=0,cardio=0,cardioMinutes=0;
+  for(const item of items) {
+    if(!countsAsTraining(item))continue;
+    const exercise=find(item.id)??{};
+    const fields=metricFields(exercise);
+    if(!item.sets?.length && fields.includes("分钟")){
+      // 旧版拉伸等也按分钟记，只有有氧动作同时提供公里字段。
+      const aerobic=fields.includes("公里");
+      if(aerobic)cardio++;
+      const duration=Number(item.values?.["分钟"]);
+      if(Number.isFinite(duration) && duration>0){
+        minutes+=duration;
+        if(aerobic)cardioMinutes+=duration;
+      }
+      continue;
+    }
+    strength++;
+    const m=actionMetrics(item,exercise);
+    groups+=m.groups;
+    bodyweight+=m.bodyweight;
+    if(m.volume!==null)volume=(volume??0)+m.volume;
+    if(!m.complete)partial=true;
+    if(m.hasWeight)hasWeight=true;
+  }
+  const onlyBodyweight=bodyweight>0 && !partial && volume===null;
+  const value=volume!==null ? weekNumber.format(volume)+" kg" :
+    onlyBodyweight ? "自重训练" : hasWeight ? "缺组数或次数" : "未记录重量";
+  const note=bodyweight && !onlyBodyweight ? "含 "+bodyweight+" 组自重" : "";
+  return {groups,value,note,minutes,strength,cardio,cardioMinutes,partial:volume!==null && partial,weighted:volume!==null};
+}
+
+function actionMetrics(item,exercise) {
+  if(item.variant==='assist')return {groups:item.sets?.length||0,volume:null,bodyweight:0,hasWeight:false,complete:false};
+  const allowsBodyweight=item.variant!=='load'&&(bodyweightIds.has(item.id) || (exercise.kind==="力量" && exercise.bodyweight===true));
+  let groups=0, volume=null, bodyweight=0, complete=true, hasWeight=false;
+  function add(count,reps,kg) {
+    const total=count*reps*kg;
+    const validCount=Number.isSafeInteger(count) && count>0;
+    if(validCount) groups+=count;
+    if(kg>0) hasWeight=true;
+    if(!validCount || !(reps>0 && Number.isFinite(reps)))complete=false;
+    else if(kg>0 && Number.isFinite(total)) {
+      volume=(volume??0)+total;
+    } else if(kg===0 && allowsBodyweight)bodyweight+=count;
+    else complete=false;
+  }
+  if(item.sets?.length) {
+    for(const set of item.sets)add(1,Number(set.reps),Number(set.weight??0));
+  } else {
+    const v=item.values??{};
+    add(Number(v["组"]),Number(v["次／组"]),Number(v.kg??0));
+  }
+  return {groups,volume,bodyweight,hasWeight,complete};
+}
+
+function historyMetrics(items) {
+  const done=items.filter(countsAsTraining);
+  if(!done.length)return ["仅保存进度","未计入训练"];
+  const parts=["完成 "+done.length+" 项"];
+  const metrics=trainingMetrics(done);
+  if(metrics.groups)parts.push(weekNumber.format(metrics.groups)+" 组");
+  if(metrics.strength) {
+    const label=metrics.partial?"部分训练量 ":"训练量 ";
+    parts.push(metrics.weighted ? label+metrics.value : metrics.value);
+    if(metrics.note)parts.push(metrics.note);
+  }
+  if(metrics.minutes)parts.push(weekNumber.format(metrics.minutes)+" 分钟");
+  const corrected=done.filter(i=>i.historyCompleted===true).length;
+  if(corrected)parts.push("含 "+corrected+" 项补标");
+  if(items.length>done.length)parts.push((items.length-done.length)+" 项仅保存进度");
+  return parts;
+}
 
 function renderHomeWeek(weekStart, today) {
   const monday = localDate(weekStart);
-  const days = new Set(), parts = new Set(), lastTrained = new Map();
-  let groups = 0, volume = null;
+  const days = trainingDays(state.records.filter(r => r.date >= monday && r.date <= today));
+  const parts = new Set(), lastTrained = new Map();
+  const weekItems=[];
   for (const record of state.records) {
     if (record.date > today) continue;
     for (const item of record.items) {
-      if (item.completed === false) continue;
+      if (!countsAsTraining(item)) continue;
       const exercise = find(item.id);
       const areas = exercise?.kind === "有氧" ? ["有氧"] : exercise?.parts ?? [];
       for (const area of areas) {
         if (record.date > (lastTrained.get(area) ?? "")) lastTrained.set(area, record.date);
       }
       if (record.date < monday) continue;
-      days.add(record.date);
       for (const area of areas) parts.add(area);
-      const sets = item.sets ?? [];
-      if (sets.length) {
-        groups += sets.length;
-        for (const set of sets) {
-          const reps = Number(set.reps), weight = Number(set.weight);
-          if (reps > 0 && weight > 0 && Number.isFinite(reps * weight)) volume = (volume ?? 0) + reps * weight;
-        }
-      } else {
-        const count = Number(item.values?.["组"]), reps = Number(item.values?.["次／组"]), weight = Number(item.values?.kg);
-        if (Number.isSafeInteger(count) && count > 0) groups += count;
-        if (count > 0 && reps > 0 && weight > 0 && Number.isFinite(count * reps * weight)) volume = (volume ?? 0) + count * reps * weight;
-      }
+      weekItems.push(item);
     }
   }
 
@@ -75,8 +159,20 @@ function renderHomeWeek(weekStart, today) {
     : "本周还没有训练记录。选一个动作开始吧。";
   el("home-week-metrics").hidden = !days.size;
   el("home-days").textContent = String(days.size);
-  el("home-week-sets").textContent = groups ? weekNumber.format(groups)+" 组" : "未记录组数";
-  el("home-week-volume").textContent = volume === null ? "未记录重量" : weekNumber.format(volume)+" kg";
+  const metrics=trainingMetrics(weekItems);
+  const showTime=metrics.cardio>0 || !metrics.strength;
+  const duration=metrics.cardio ? metrics.cardioMinutes : metrics.minutes;
+  el("home-week-metrics").classList.toggle("with-cardio",showTime);
+  el("home-week-metrics").classList.toggle("mixed",metrics.cardio>0 && metrics.strength>0);
+  el("home-strength-sets").hidden=el("home-strength-volume").hidden=!metrics.strength;
+  el("home-cardio").hidden=!showTime;
+  el("home-cardio").querySelector("dt").textContent=metrics.cardio?"有氧时长":"动作时长";
+  el("home-week-minutes").textContent=duration ? weekNumber.format(duration)+" 分钟" : "未记录时长";
+  el("home-week-sets").textContent = metrics.groups ? weekNumber.format(metrics.groups)+" 组" : "未记录组数";
+  el("home-week-volume-label").textContent=metrics.partial?"部分训练量":"总训练量";
+  el("home-week-volume").textContent=metrics.value;
+  el("home-week-bodyweight").hidden=!metrics.note;
+  el("home-week-bodyweight").textContent=metrics.note;
 
   const partItems = [...bodyParts,"有氧"].filter(part => parts.has(part)).map(part => {
     const item = node("li"), icon = node("img");
@@ -103,19 +199,61 @@ function renderHomeWeek(weekStart, today) {
   action.onclick = part ? () => startToday(false,part) : null;
 }
 
+// 首页只摘录单动作的笔记。多项记录保留完整动作名，点整行查看结算。
+function homeNote(item) {
+  if (!countsAsTraining(item)) return "仅保存进度";
+  const v = item.values ?? {};
+  const exercise = find(item.id);
+  if (metricFields(exercise ?? {}).includes("分钟") && !item.sets?.length) {
+    return Number(v["分钟"]) > 0 ? v["分钟"]+" 分钟" : "未记录时长";
+  }
+  const weight = kg => item.variant==="assist" ? (Number(kg)>0 ? "助力 "+kg+" kg" : "未填助力") : item.variant==="load" ? (Number(kg)>0 ? "负重 "+kg+" kg" : "未填负重") : Number(kg)>0 ? kg+" kg" :
+    bodyweightIds.has(item.id) || exercise?.bodyweight ? "自重" : "未填重量";
+  if (item.sets?.length) {
+    const sets=item.sets, first=sets[0];
+    if (sets.every(s=>s.reps===first.reps && weight(s.weight)===weight(first.weight))) {
+      return sets.length+" 组 × "+first.reps+" 次　"+weight(first.weight);
+    }
+    const lines=sets.slice(0,3).map((s,i)=>"①②③"[i]+" "+s.reps+" 次　"+weight(s.weight));
+    if(sets.length>3) lines.push("共 "+sets.length+" 组");
+    return lines.join("\n");
+  }
+  const count=[v["组"] && v["组"]+" 组",v["次／组"] && v["次／组"]+" 次"].filter(Boolean).join(" × ");
+  return count || v.kg ? [count,weight(v.kg)].filter(Boolean).join("　") : "";
+}
+
+function homeSession(record) {
+  const li=node("li"), link=recordLink(record);
+  const name=node("span",link.textContent || "训练记录");
+  const note=record.items.length===1 ? homeNote(record.items[0]) :
+    record.items.every(countsAsTraining) ? "" : record.items.some(countsAsTraining) ? "含未完成动作" : "仅保存进度";
+  link.replaceChildren(name);
+  if(note) link.append(node("span",note,"home-note"));
+  if(record.items.some(item=>item.historyCompleted)) name.append(node("small","补标"));
+  li.append(link);
+  return li;
+}
+
 function renderHome() {
   const traveler=state.traveler;
   el("home-portrait").src=travelerImage(traveler?.style || "sun",equippedItems(),true);
-  const profileLabel=traveler ? "查看旅人 "+traveler.name : "创建我的旅人";
+  el("home-player").textContent=traveler ? traveler.name : "创建角色";
+  el("home-role-hint").hidden=Boolean(traveler);
+  const profileLabel=traveler ? "查看日光旅人 "+traveler.name : "创建角色，成为日光旅人";
   el("home-avatar").setAttribute("aria-label",profileLabel);
   el("home-avatar").title=profileLabel;
   const now = new Date(), key = localDate(now);
   const draft = state.plans[key] || [];
   const records = savedOn(key);
-  el("home-date").textContent = now.toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"long"});
-  el("home-plan-summary").textContent = draft.length
-    ? "已勾选 "+draft.filter(item => item.done).length+" / "+draft.length+" 项 · "+draft.slice(0,2).map(item => find(item.id)?.name).join("、")+(draft.length>2?" 等":"")
-    : records.length ? "今天已保存 "+records.length+" 次训练" : "今天想练些什么？";
+  el("home-date").textContent = (now.getMonth()+1)+" 月 "+now.getDate()+" 日　星期"+weekdays[(now.getDay()+6)%7];
+  const summary=el("home-plan-summary");
+  if(draft.length) {
+    const names=draft.slice(0,2).map(item=>find(item.id)?.name || "自建动作");
+    summary.replaceChildren("已勾选 "+draft.filter(item=>item.done).length+" / "+draft.length+" 项",
+      node("span",names.join("、")+(draft.length>2?" 等":"")));
+  } else {
+    summary.textContent=records.length ? "今天已保存 "+records.length+" 条记录" : "今天想练些什么？";
+  }
   const pending=pendingTraining(key);
   el("home-pending").hidden=!pending;
   el("home-pending").onclick=pending ? ()=>openTrainingReward(pending) : null;
@@ -129,15 +267,7 @@ function renderHome() {
   weekStart.setDate(weekStart.getDate()-(weekStart.getDay()+6)%7);
   renderHomeWeek(weekStart,key);
   const sessions = el("home-sessions");
-  sessions.replaceChildren(...records.slice(-2).reverse().map(record => {
-    const li = node("li");
-    li.append(recordLink(record));
-    if (record.items.some(item => item.completed === false)) {
-      const anyCompleted = record.items.some(item => item.completed !== false);
-      li.append(node("small",anyCompleted ? "含未完成动作" : "仅保存进度"));
-    }
-    return li;
-  }));
+  sessions.replaceChildren(...records.slice(-2).reverse().map(homeSession));
   el("home-today-training").hidden = !records.length;
 }
 
@@ -183,7 +313,7 @@ function renderCalendar() {
   const first = new Date(year,month,1,12), length = new Date(year,month+1,0,12).getDate();
   const prefix = selectedDay.slice(0,7);
   const signed = state.checkins || {};
-  const trained = new Set(state.records.map(record => record.date));
+  const trained = trainingDays(state.records);
   el("calendar-month").textContent = year+" 年 "+(month+1)+" 月";
   const cells = [];
   for(let i=0;i<(first.getDay()+6)%7;i++) cells.push(node("span"));
@@ -208,8 +338,8 @@ function renderCalendar() {
   el("day-heading").textContent = selected.toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"long"});
   const records = savedOn(selectedDay);
   const signText = signed[selectedDay] ? "已盖日光印章" : selectedDay>now ? "还没到这一天" : selectedDay===now ? "今日待签到" : "当天未签到";
-  el("day-state").textContent = signText+(records.length?" · "+records.length+" 次训练":"");
-  el("day-records").replaceChildren(...records.map(record => {const li=node("li");li.append(recordLink(record));return li;}));
+  el("day-state").textContent = signText+(records.length?" · "+records.length+" 条记录":"");
+  el("day-records").replaceChildren(...records.map(recordListItem));
   el("sign-today").hidden = selectedDay!==now;
   el("sign-today").disabled = Boolean(signed[now]);
   el("sign-today").textContent = signed[now] ? "已盖章 · 5 积分已到账" : "领取 5 积分并盖章";
@@ -241,12 +371,13 @@ const calendarLayout = document.querySelector(".calendar-layout");
 const welcome = el("welcome-calendar");
 function welcomeToday() {
   const key=currentDay();
-  if(welcome.open || document.querySelector("dialog[open]") || state.checkins?.[key] || localStorage.getItem("dayforge.lastWelcome")===key) return;
+  if(welcome.open || document.querySelector("dialog[open]") || state.checkins?.[key]) return;
+  try{if(localStorage.getItem("liantu.lab.growth01.welcome")===key)return;}catch{return;}
   selectedDay=key;
   el("welcome-body").append(calendarLayout);
   renderCalendar();
   welcome.showModal();
-  localStorage.setItem("dayforge.lastWelcome",key);
+  try{localStorage.setItem("liantu.lab.growth01.welcome",key);}catch{ /* 不影响实际签到 */ }
 }
 el("close-welcome").onclick=()=>{
   welcome.close();
@@ -302,8 +433,8 @@ function renderActivity() {
   const pending=pendingTraining(taskDate), training=el("daily-training");
   training.hidden=!pending && (taskDate!==currentDay() || (recorded && !state.plans[taskDate]?.length));
   training.textContent=pending ? "去领取训练积分" : state.plans[taskDate]?.length ? "进入本次训练" : "去选训练动作";
-  training.onclick=pending ? ()=>openTrainingReward(pending) : ()=>startToday(false);
-  el("daily-info").textContent=received?"10 积分已到账":taskDate<currentDay() && !recorded?"历史补记已保存，仅当天记录可获得首次训练奖励。":"当天首次保存训练，可领 10 积分。";
+  if(!pending&&!state.plans[taskDate]?.length)training.textContent="回到今日训练";training.onclick=pending?()=>openTrainingReward(pending):()=>state.plans[taskDate]?.length?startToday(false):window.dayBridge.goBook('home');
+  el("daily-info").textContent=received?"10 积分已到账":taskDate<currentDay() && !recorded?"历史补记已保存，仅当天记录可获得首次训练奖励。":"每天首次完成训练可另领 10 积分，与各场训练积分分开计算。";
   el("daily-claim").textContent="领取首次训练奖励 · 10 积分";
   el("daily-claim").hidden=received;
   el("daily-claim").disabled=!recorded;
@@ -341,7 +472,7 @@ function renderForge() {
   const atCap=isPerson && canUpgrade && level>=cap;
   const equipmentAtCap=!isPerson && canUpgrade && level>=equipmentEffectLevelCap;
   const step=atCap ? travelerBreakthroughs[tier] : null;
-  el("forge-art").src = isPerson ? travelerImage(traveler?.style || "sun",equippedItems()) : "assets/market/"+forgeTarget+".webp";
+  el("forge-art").src = isPerson ? travelerImage(traveler?.style || "sun",equippedItems()) : gearIcon(forgeTarget);
   el("forge-art").alt = name;
   el("forge-art").classList.toggle("equipment",!isPerson);
   el("forge-caption").textContent = name+(canUpgrade?" · Lv."+level:"");
@@ -410,21 +541,26 @@ function renderForge() {
 
 let lastOpenDay=currentDay();
 function refreshDay() {
+  if(recoveryOnly)return;
   const key=currentDay();
   if(key===lastOpenDay) return;
   if(selectedDay===lastOpenDay) selectedDay=key;
   if(taskDate===lastOpenDay) taskDate=key;
-  if(date()===lastOpenDay) el("date").value=key;
+  const entering=view==="plan" && (el("set-dialog").open || el("save-confirm").open ||
+    plan(lastOpenDay).some(item=>item.done||hasTrainingData(item)) || state.durations?.[lastOpenDay] ||
+    el("list").querySelector("input:invalid") || el("elapsed").value);
+  if(date()===lastOpenDay&&!entering) el("date").value=key;
   lastOpenDay=key;
   render();
   if(view==="adventure")prepareAdventure();
-  if(!document.hidden)welcomeToday();
+  
 }
 window.addEventListener("focus",refreshDay);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden) refreshDay();});
 setInterval(refreshDay,60000);
 window.addEventListener("DOMContentLoaded",()=>{
+  if(recoveryOnly)return;
   if(view==="history")markHistoryVisit();
   prepareAdventure();
-  welcomeToday();
+
 });

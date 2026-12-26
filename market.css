@@ -39,7 +39,7 @@ main > #shop.market-page, main > #draw-page.market-page {max-width:none;margin:0
 #draw {margin:18px 0 6px;min-width:180px}#draw-shortfall:empty {display:none}.draw-info article>p{margin-bottom:10px}
 #order {width:min(360px,90vw);text-align:center}#order-art{width:128px;height:128px;object-fit:contain;border-radius:16px}#order .actions{justify-content:center}
 @media(max-width:1050px){#stock-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:750px){
+@media(width < 751px){
   .market-head{padding:18px;margin-bottom:12px}.market-head h1{font-size:29px}
   .purse{min-width:80px;padding-left:14px}.purse strong{font-size:21px}
   .market-layout,.draw-layout{display:flex;flex-direction:column;gap:12px}.market-side{display:contents}
@@ -50,4 +50,11 @@ main > #shop.market-page, main > #draw-page.market-page {max-width:none;margin:0
   #stock-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .stock-foot{padding:6px 8px}.stock-body{padding:8px 10px}.shelf-filters button{padding:7px 8px;font-size:13px}
   .draw-stage{padding:15px}.draw-stage #draw-art{height:160px;width:160px}
+}
+
+@media (prefers-reduced-motion:no-preference){
+.motionOn .stock-item:active .stock-art img{scale:.94}
+.motionOn .stock-art img{transition:translate .15s ease-out,scale .1s ease-out}
+@media(hover:hover){.motionOn .stock-item:hover .stock-art img{translate:0 -4px}}
+.motionOn #encounter-health::-webkit-progress-value,.motionOn #companion-progress::-webkit-progress-value{transition:width .32s ease-out}
 }

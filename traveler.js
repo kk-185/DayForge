@@ -19,7 +19,7 @@ function travelerImage(style, equipment, portrait=false) {
   let version;
   if (portrait) version = equipment.includes("cloak") ? "face-cloak" : "face-base";
   else version = equipment.length === 2 ? "both" : equipment[0] || "base";
-  return "assets/travelers/"+style+"-"+version+".webp";
+  return "assets/pixels/"+style+"-"+(equipment.length===2?"both":equipment[0]||"base")+".png";
 }
 
 function renderResultTraveler() {
@@ -106,7 +106,7 @@ function renderTraveler() {
     el("cancel-look").hidden = !saved;
     el("save-look").textContent = saved ? "保存修改" : "创建旅人";
   } else {
-    const days = new Set(state.records.map(record => record.date)).size;
+    const days = trainingDays(state.records).size;
     el("traveler-days").textContent = "旅人 Lv."+forgeLevel("traveler")+" · 累计训练 "+days+" 天";
     const power=adventurePower();
     el("traveler-damage").textContent = "每日伤害保底 "+adventureMinimumDamage+" · "+adventurePowerSummary(power);

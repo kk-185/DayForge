@@ -255,7 +255,7 @@ function renderBattleReport(entry, play=false) {
     return row;
   });
   const list=el("battle-turns");
-  list.classList.toggle("play-rounds",play);
+  list.classList.toggle("play-rounds",play && siteMotion.enabled);
   list.replaceChildren(...rows);
   el("replay-battle").onclick=()=>renderBattleReport(entry,true);
 }
@@ -269,6 +269,7 @@ function renderAdventure() {
   const lastBattle=Object.entries(adventure?.attacks ?? {}).sort(([a],[b])=>b.localeCompare(a))
     .find(([,battle])=>battle.encounterId===encounter.id && battle.turns?.length);
 
+  el("encounter-image").classList.toggle("cleared",!!run && run.hp===0);
   el("encounter-image").src="assets/adventure/"+encounter.id+".webp";
   el("encounter-name").textContent=encounter.name;
   el("encounter-intro").textContent=encounter.intro;
@@ -311,7 +312,7 @@ function renderAdventure() {
   if(!state.traveler){
     feedback.textContent="接取副本免费。";
     action.textContent="创建旅人";
-    action.onclick=()=>{returnToAdventure=true;openView("traveler");el("traveler-name").focus();};
+    action.onclick=()=>{openView("traveler");};
   }else if(!run){
     feedback.textContent=todayTraining && !todayAttack ? "接取后，可以用今天已保存的训练出战。" : "接取后，完成并保存当天的训练即可出战。";
     action.textContent="接取副本";
@@ -341,7 +342,7 @@ function renderAdventure() {
   }else{
     feedback.textContent="完成并保存当天的训练后可出战。";
     action.textContent=state.plans[today]?.length ? "继续本次训练" : "去选训练动作";
-    action.onclick=()=>startToday(false);
+    if(!state.plans[today]?.length)action.textContent="回到今日训练";action.onclick=()=>state.plans[today]?.length?startToday(false):window.dayBridge.goBook('home');
     log.hidden=false;
   }
   if (dew.hidden) dewChoice.checked=false;

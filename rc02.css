@@ -1,0 +1,61 @@
+
+body{background:#e5e9df;color:#203f36;font-family:"Microsoft YaHei",sans-serif}
+body>header{background:#fcf9ef;border-color:#c3cbbb}
+.header-inner .brand{display:flex;align-items:center;gap:6px;font-size:22px;color:#203f36}
+.brand svg{width:30px}
+#bookWallet{display:flex;align-items:center;gap:8px;border:0;background:none;font-weight:700;padding:5px;color:#203f36}
+#bookWallet:before{content:"";width:12px;height:12px;background:#e6b44c;box-shadow:inset 0 0 0 2px #ae7722;transform:rotate(45deg)}
+body #bookBack{position:static;justify-content:space-between;background:none;margin:0 0 10px}
+body #bookBack button{position:static;flex:none;width:auto;padding:0 4px;border:0;color:#365448;background:none;font-size:14px}
+body #bookBack #backCamp,main section>.nav-prev[data-view],#calendar .nav-prev{display:none}
+body .main-nav button{display:flex;justify-content:center;align-items:center;gap:6px;border-radius:0;border-bottom:3px solid transparent;color:#52655e;background:none}
+body .main-nav svg{display:block;width:21px;height:21px;padding:0}
+body .main-nav button[aria-current=page]{color:#9c412e;border-color:currentColor;background:none}
+body .main-nav button[aria-current=page] svg{background:none;color:inherit}
+main section h1,main section h2{font-family:STKaiti,KaiTi,serif;color:inherit}
+main .heading,main .sheet,main .market-page,main .journal-page,main #traveler,main #history,main #result{background-color:#fbf8eb;background-image:linear-gradient(#4658340b 1px,transparent 1px),linear-gradient(90deg,#4658340b 1px,transparent 1px);background-size:22px 22px}
+main .heading{min-height:116px;padding:18px 24px;border-left:3px solid #b56d59;border-radius:3px;background-position:0 0}
+main .heading h1{font-size:32px;margin:4px 0}
+main .heading small,main #hero-status{color:#52655e;text-shadow:none}
+main .market-page,main .journal-page,main #traveler,main #history,main #result{padding:clamp(10px,2vw,26px);border-top:3px solid #29493e}
+main .sheet,dialog{border:1px solid #c3cbbb;border-radius:8px;box-shadow:none}
+main button,dialog button{border-radius:6px}
+main button.primary,dialog button.primary{background:#203f36;color:#fff9e9}
+main button.primary:hover:not(:disabled),dialog button.primary:hover:not(:disabled){background:var(--hover);border-color:var(--hover);color:var(--on-forest)}
+main button.primary:active:not(:disabled),dialog button.primary:active:not(:disabled){background:var(--pressed);border-color:var(--pressed);color:var(--on-forest)}
+img[src*="pixels/"]{object-fit:contain!important;image-rendering:pixelated;mix-blend-mode:normal!important}
+.pixelFox{display:block;margin:auto;width:min(100%,225px);aspect-ratio:75/61;background:url(assets/pixels/pair.png) right bottom/200% 164% no-repeat;image-rendering:pixelated}
+#encounter-image.cleared{filter:grayscale(.85);opacity:.48}
+@media(max-width:767px){
+body{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+.header-inner{height:54px}.header-inner .brand{font-size:17px}.brand svg{width:23px}
+body .main-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 0;transform:none;width:100%;gap:0;background:#fcf9ef;z-index:60;padding:0 0 env(safe-area-inset-bottom)}
+body .main-nav button{flex-direction:column;font-size:12px;padding:0;gap:3px;height:56px;border:0;border-top:3px solid transparent}
+main{padding-bottom:70px}
+}
+
+.encounter-art{position:relative}
+.encounter-art:has(.cleared):after{content:"已击败";position:absolute;right:10%;bottom:14%;border:3px double currentColor;background:#fbf8eb;color:#983f2e;font:bold 23px KaiTi,serif;transform:rotate(-7deg);padding:6px 12px}
+
+main .market-head h1,main .activity-board h2{color:#fbf8eb}
+@media(max-width:410px){
+main .supply-promo{grid-template-columns:56px 1fr}
+main .supply-promo img{width:54px}
+main .supply-promo .market-link{grid-column:1/-1;grid-row:3;justify-self:stretch;text-align:center;margin-top:6px}
+}
+
+main .heading h1{color:#203f36;text-shadow:none}
+#edit-look{white-space:nowrap;flex:none;padding-inline:8px}
+main section .gear-label,main section .stock-art{font-family:"Microsoft YaHei",sans-serif}
+
+#receipt-facts{margin:12px 0 18px;padding-inline-start:14px;border-left:2px solid #bd644d;color:#263f36;font-variant-numeric:tabular-nums}
+#receipt-facts p{margin:3px 0;line-height:1.5}
+#receipt-facts .fact-tally strong{font-size:24px}
+#receipt-facts small{display:block;font-size:14px;color:#4c6258}
+#receipt-facts .fact-action{display:block;margin-top:12px;font-weight:600;overflow-wrap:anywhere}
+#receipt-facts .fact-up{color:#9c402b;font-size:clamp(17px,3vw,24px);text-wrap:balance;font-weight:bold}
+#receipt-facts .receipt-explanation{font-size:14px}
+#draw-page a[hidden]{display:none}
+main .shelf-filters button{min-width:44px}
+#bookWallet,#date,#list button:not([data-done]),#week .weekday,main .market-link,main .store-link,main .back-link,main #shop-filters button,main .shelf-filters button{min-height:44px}
+main .market-link,main .store-link,main .back-link{display:inline-flex;align-items:center;justify-content:center}

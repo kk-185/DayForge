@@ -20,7 +20,7 @@ const drawCost=15;
 let category="全部", pendingOrder=null, revealed=null;
 function art(id) {
   const img=node("img");
-  img.src="assets/market/"+id+".webp";
+  img.src=gearIcon(id);
   img.alt="";
   img.decoding="async";
   return img;
@@ -138,4 +138,6 @@ el("confirm").onclick=()=>{
     return isDraw?"抽得"+goodsById.get(reward.id).name+" × "+reward.qty:item.name+"已兑换";
   });
 };
-render();
+renderStoredView();
+
+function gearIcon(id){return ["wrap","cloak"].includes(id)?"assets/pixels/"+id+".png":"assets/market/"+id+".webp"}

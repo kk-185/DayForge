@@ -2,63 +2,58 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>DayForge · 今日训练</title>
+  <title>炼途 DayForge · 2.0 RC03.1 本地候选</title>
+  <link rel="icon" href="assets/brand/dawn.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="dayforge.css">
-  <script defer src="exercises.js"></script><script defer src="dayforge.js"></script><script defer src="sets.js"></script><script defer src="traveler.js"></script><script defer src="journal.js"></script><script defer src="adventure.js"></script><script defer src="companion.js"></script><script defer src="market.js"></script>
+  <script defer src="scene.js"></script><script defer src="exercises.js"></script><script defer src="locking.js"></script><script defer src="journey.js"></script><script defer src="dayforge.js"></script><script defer src="sets.js"></script><script defer src="traveler.js"></script><script defer src="journal.js"></script><script defer src="adventure.js"></script><script defer src="companion.js"></script><script defer src="market.js"></script>
   <link rel="stylesheet" href="market.css">
   <link rel="stylesheet" href="traveler.css">
   <link rel="stylesheet" href="journal.css">
   <link rel="stylesheet" href="adventure.css">
-</head>
-<body>
+  <link rel="stylesheet" href="backup.css">
+  <link rel="stylesheet" href="home.css">
+  <script defer src="backup.js"></script>
+<script defer src="receipt.js"></script>
+<script defer src="notebook.js"></script>
+<style>html{scroll-padding-top:48px}body.writing{overflow:hidden} body.writing> :not(#notebook,dialog){visibility:hidden}#notebook{position:fixed;inset:0;width:100%;height:100%;border:none;z-index:99999;background:#e5e9df}#toNotebook{position:sticky;top:0;z-index:10000;width:100%;background:#253e35;color:#fff9e9;min-height:42px;font-weight:bold}#notebook[hidden],#toNotebook[hidden]{display:none}</style><style>#bookBack{position:sticky;top:0;display:flex;z-index:10000;background:#253e35}#bookBack button{flex:1;border-radius:0;background:none;color:#fff9e9;min-height:44px;font-weight:bold}#bookBack button[hidden]{display:none}#bookBack #backCamp{border-right:1px solid #fff9e950}</style><link rel="stylesheet" href="rc02.css"></head>
+<body><iframe hidden title="炼途手记" id="notebook"></iframe>
+  <p id="save-alert" role="alert" hidden></p>
   <header>
     <div class="header-inner">
-      <strong class="brand">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4"/></svg></span>
-        DayForge
-      </strong>
-      <nav class="main-nav" aria-label="主导航">
-        <button type="button" data-view="home">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7m-2-1.5V21h-5v-6h-4v6H5V8.5"/></svg>
-          今日
-        </button>
-        <button type="button" data-view="plan">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4"/></svg>
-          训练计划
-        </button>
-        <button type="button" data-view="history">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11a8.5 8.5 0 1 1 2.4 7M4 6v5h5m3-3v4l3 2"/></svg>
-          运动记录
-        </button>
-        <button type="button" data-view="shop">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 8h14l2 13H3L5 8Zm4 2V6a3 3 0 1 1 6 0v4"/></svg>
-          积分商城
-        </button>
-        <button type="button" data-view="traveler">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21v-2.5a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5V21"/></svg>
-          旅人
-        </button>
-      </nav>
+      <strong class="brand"><svg width="34" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 20L10 4l3 5-6 11zm8 0L17 7l6 13h-5l-2-6-3 6z"/></svg>炼途 <span>DayForge</span></strong><nav class="main-nav" aria-label="主导航"><button type="button" data-book="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17l6-9 5 7 3-4 6 7M3 21h18M13 6a3 3 0 1 1 6 0 3 3 0 1 1-6 0"/></svg>今日</button><button type="button" data-book="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M4 8v8M7 5v14M20 8v8M17 5v14"/></svg>训练计划</button><button type="button" data-book="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h15v18H5zM3 7h4M3 12h4M3 17h4M10 15l3-4 2 2 2-4"/></svg>运动记录</button><button type="button" data-book="player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V5q4-5 8 0v2M5 21V10q0-4 7-4t7 4v11zM8 21v-7h8v7M9 10h6"/></svg>旅人</button></nav><button id="bookWallet" data-book="player" title="积分余额 · 前往旅人营地"></button>
+      
     </div>
   </header>
-  <main>
+  <main><div id="bookBack"><button hidden id="backCamp">‹ 返回营地</button><button hidden id="toNotebook">回到今日手记</button><button id="home-help" type="button" aria-haspopup="dialog">使用说明</button></div>
     <section id="home" class="journal-page" aria-labelledby="home-heading" hidden>
       <div class="home-cover">
-        <div><div class="home-identity"><button id="home-avatar" data-view="traveler" aria-label="创建我的旅人"><img id="home-portrait" alt="" width="72" height="72"></button><div><p id="home-date"></p><h1 id="home-heading">今日训练</h1></div></div><p id="home-plan-summary"></p>
-          <div class="home-actions"><button id="home-pending" class="primary" hidden>领取训练积分</button><button id="home-start" class="primary">选训练动作</button><button id="home-log">练后补记</button></div>
-          <button id="home-help" type="button">查看说明</button>
+        <div class="home-intro">
+          <p id="home-date"></p>
+          <h1 id="home-heading">今日训练</h1>
+          <p id="home-plan-summary"></p>
+          <div class="home-actions">
+            <button id="home-pending" class="primary" hidden>领取训练积分</button>
+            <button id="home-start" class="primary nav-next">选训练动作</button>
+            <button id="home-log">练后补记</button>
+          </div>
         </div>
       </div>
-      <div class="home-grid">
-        <article class="sheet home-week"><div class="journal-row"><h2>这一周</h2><button data-view="history" class="nav-next text-link">运动记录</button></div>
+      <section id="home-today-training" aria-labelledby="today-sessions-title" hidden>
+        <div class="home-rule"><h2 id="today-sessions-title">今天的训练</h2></div>
+        <ul id="home-sessions"></ul>
+      </section>
+      <div class="home-grid journal-grid">
+        <article class="home-week">
+          <div class="home-rule"><h2>这一周</h2><button data-view="history" class="nav-next text-link">运动记录</button></div>
           <div id="home-week-strip" aria-label="本周训练日期"></div>
-          <div id="home-today-training" hidden><h3>今天的训练</h3><ul id="home-sessions"></ul></div>
           <div class="home-week-summary">
             <p id="home-week-empty" hidden>本周还没有训练记录。选一个动作开始吧。</p>
             <dl id="home-week-metrics" class="week-metrics" hidden>
               <div><dt>训练天数</dt><dd><strong id="home-days"></strong> 天</dd></div>
-              <div><dt>总组数</dt><dd id="home-week-sets"></dd></div>
-              <div><dt title="累计每组的次数 × 重量">总训练量</dt><dd id="home-week-volume"></dd></div>
+              <div id="home-strength-sets"><dt>总组数</dt><dd id="home-week-sets"></dd><dd id="home-week-bodyweight" hidden></dd></div>
+              <div id="home-strength-volume"><dt id="home-week-volume-label" title="仅累计有负重的组，按次数 × 重量计算">总训练量</dt><dd id="home-week-volume"></dd></div>
+              <div id="home-cardio" hidden><dt>有氧时长</dt><dd id="home-week-minutes"></dd></div>
             </dl>
             <div id="home-week-body" class="week-body" hidden><h3>本周练过</h3><ul id="home-week-parts"></ul></div>
           </div>
@@ -67,16 +62,38 @@
             <button id="home-next-action" type="button" class="text-link nav-next"></button>
           </div>
         </article>
-        <div class="home-side">
-          <article class="home-entry sign-entry"><img class="entry-icon illustrated-entry sign-icon" src="assets/home/sign-stamp.webp" alt="" width="54" height="54"><div><h2>签到月历</h2><p id="home-check-status"></p></div><button data-view="calendar" aria-label="查看签到月历" class="nav-next icon-only"></button></article>
-          <article class="home-entry"><img class="entry-icon illustrated-entry task-icon" src="assets/home/task-notebook.webp" alt="" width="54" height="54"><div><h2>每日任务</h2><p id="home-activity"></p></div><button id="home-tasks" aria-label="查看每日任务" class="nav-next icon-only"></button></article>
-          <article class="home-entry"><img class="entry-icon" src="assets/market/stone.webp" alt="" width="54" height="54"><div><h2>旅人强化</h2><p id="home-stones"></p></div><button data-view="forge" aria-label="进入旅人强化" class="nav-next icon-only"></button></article>
-          <article class="home-entry"><img class="entry-icon illustrated-entry dungeon-icon" src="assets/home/dungeon-arch.webp" alt="" width="54" height="54"><div><h2>旅人副本</h2><p id="home-adventure"></p></div><button data-view="adventure" aria-label="进入旅人副本" class="nav-next icon-only"></button></article>
-        </div>
+        <aside class="home-side" aria-labelledby="home-role">
+          <div class="home-rule">
+            <h2 id="home-role">日光旅人</h2>
+            <button id="home-avatar" data-view="traveler">
+              <img id="home-portrait" alt="" width="36" height="36">
+              <span id="home-player"></span>
+            </button>
+          </div>
+          <p id="home-role-hint" hidden>角色可选，不创建也能记录训练。</p>
+          <div class="home-entries">
+            <button class="home-entry" data-view="calendar">
+              <img src="assets/home/sign-stamp.webp" alt="" width="54" height="54">
+              <span><strong>签到月历</strong><small id="home-check-status"></small></span>
+            </button>
+            <button class="home-entry" id="home-tasks">
+              <img src="assets/home/task-notebook.webp" alt="" width="54" height="54">
+              <span><strong>每日任务</strong><small id="home-activity"></small></span>
+            </button>
+            <button class="home-entry" data-view="forge">
+              <img src="assets/home/stone.webp" alt="" width="54" height="54">
+              <span><strong>旅人强化</strong><small id="home-stones"></small></span>
+            </button>
+            <button class="home-entry" data-view="adventure">
+              <img src="assets/home/dungeon-arch.webp" alt="" width="54" height="54">
+              <span><strong>旅人副本</strong><small id="home-adventure"></small></span>
+            </button>
+          </div>
+        </aside>
       </div>
     </section>
-    <section id="calendar" class="journal-page" aria-labelledby="calendar-heading" hidden>
-      <button class="nav-prev text-link" data-view="home">今日</button><h1 id="calendar-heading">签到月历</h1>
+    <section id="calendar" class="journal-page journal-grid" aria-labelledby="calendar-heading" hidden>
+      <div class="journal-title"><h1 id="calendar-heading">签到月历</h1><button class="nav-prev text-link" data-view="home">返回今日</button></div>
       <div class="calendar-layout"><article class="sheet calendar-sheet">
         <div class="journal-row"><h2 id="calendar-month"></h2><div class="month-controls"><button id="prev-month" aria-label="上个月" class="nav-prev icon-only month-step"></button><button id="this-month">本月</button><button id="next-month" aria-label="下个月" class="nav-next icon-only month-step"></button></div></div>
         <div class="calendar-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
@@ -97,7 +114,7 @@
       <div class="heading"><div><small id="plan-date"></small><h1>训练计划</h1><span id="hero-status"></span></div></div>
       <p id="log-mode" hidden></p><div class="weekbar"><label>训练日期 <input type="date" id="date"></label><div id="week" role="group" aria-label="切换本周训练日"></div></div>
       <div class="mobile-switch" role="group" aria-label="切换训练面板"><button data-panel="library" aria-pressed="true">选动作</button><button data-panel="session" aria-pressed="false">本次训练 <span id="selected-count">0</span></button></div>
-      <div class="layout" data-panel="library">
+      <div class="layout journal-grid" data-panel="library">
         <section class="sheet library">
           <section class="selection-summary" aria-labelledby="selection-heading">
             <div class="section-head"><h2 id="selection-heading">当日已选</h2><span id="picked-count"></span></div>
@@ -128,11 +145,11 @@
       <h1 id="result-heading">运动记录已保存</h1>
       <article class="sheet result-details" aria-labelledby="result-training-heading">
         <h2 id="result-training-heading">这次练了什么</h2>
-        <p id="summary"></p><div id="breakdown"></div>
+        <p id="summary"></p><div id="receipt-facts"></div><div id="breakdown"></div>
         <button id="complete-receipt" type="button" hidden>把这些动作标为已完成</button>
       </article>
       <article class="sheet result-rewards" aria-labelledby="result-rewards-heading">
-        <h2 id="result-rewards-heading">这次得到了什么</h2>
+        <h2 id="result-rewards-heading">本场训练积分</h2>
         <div class="result-points"><img id="receipt-stamp" src="assets/home/sign-stamp.webp" alt="" width="44" height="44" hidden><p id="total"></p></div>
         <p id="result-balance" hidden></p>
         <div class="actions"><button id="claim" class="primary">领取奖励</button><button data-view="shop" id="visit">去积分商城</button><button id="daily-link">查看每日任务</button><button data-view="history">查看运动记录</button></div>
@@ -164,6 +181,7 @@
             <a class="nav-next store-link" href="#shop">前往积分商城</a>
           </div>
           <button type="button" data-view="companion" class="nav-next upgrade-entry companion-entry">查看训练伙伴</button>
+          <button type="button" class="backup-open">存档备份与恢复</button>
         </div>
       </div>
     </section>
@@ -172,7 +190,7 @@
       <h1 id="companion-heading" tabindex="-1">训练伙伴</h1>
       <article class="companion-card" aria-labelledby="companion-name">
         <div class="companion-portrait">
-          <img src="assets/companions/fox.webp" width="480" height="480" loading="lazy" alt="">
+          <span class="pixelFox" role="img" aria-label="松尾狐"></span>
         </div>
         <div class="companion-panel">
           <div class="companion-name-row"><h2 id="companion-name">松尾狐</h2><strong id="companion-stage"></strong></div>
@@ -251,7 +269,29 @@
         <article class="sheet"><h2>日常行动</h2><ul id="activity-list"></ul><button id="daily-training" hidden></button></article>
       </div></div>
     </section>
-    <section id="history" hidden><small>日光旅人</small><h1>运动记录</h1><div class="sheet"><label>训练天数 <select id="period"><option>本周</option><option>本月</option><option>今年</option><option>累计</option></select></label><h2 id="count"></h2><div id="records"></div><button data-view="plan">回到训练计划</button></div></section>
+    <section id="history" class="journal-grid" hidden aria-labelledby="history-heading">
+      <div class="journal-title"><h1 id="history-heading">运动记录</h1><button type="button" class="backup-open">存档备份与恢复</button></div>
+      <div class="sheet history-summary">
+        <div id="count" role="status">
+          <span id="history-range"></span>
+          <span class="history-total"><strong id="history-days"></strong> 天</span>
+        </div>
+        <label class="history-period">时间范围
+          <select id="period"><option>本周</option><option>本月</option><option>今年</option><option>累计</option></select>
+        </label>
+      </div>
+      <div class="history-book">
+      <details id="legacy-review" hidden open>
+        <summary id="legacy-summary"></summary>
+        <p>这些动作记了组数，但没有勾选完成。确认练过后会更新训练统计，不补发奖励，也不影响出战。</p>
+        <div id="legacy-items"></div>
+      </details>
+      <div class="sheet">
+        <div id="records"></div>
+        <button id="history-plan" data-view="plan">回到训练计划</button>
+      </div>
+      </div>
+    </section>
     <section id="shop" class="market-page" hidden>
       <div class="market-head"><div><small>日光旅人补给站</small><h1>积分商城</h1></div><div class="purse"><span>积分余额</span><strong id="wallet"></strong></div></div>
       <div class="market-layout">
@@ -283,6 +323,58 @@
       </div>
     </section>
   </main>
+  <dialog id="backup" aria-labelledby="backup-title">
+    <div class="backup-head">
+      <h2 id="backup-title" tabindex="-1">存档备份与恢复</h2>
+      <button id="backup-close" aria-label="关闭存档窗口">×</button>
+    </div>
+    <div id="backup-start">
+      <h3>备份当前存档 · 本地试用 2.0 RC03.1</h3>
+      <p id="backup-summary"></p>
+      <div class="backup-buttons">
+        <button id="backup-download" class="primary">下载文件</button>
+        <button id="backup-copy">复制备份文字</button>
+      </div>
+      <div id="backup-manual" hidden>
+        <label for="backup-output">请长按全选并复制完整内容</label>
+        <textarea id="backup-output" rows="3" readonly></textarea>
+      </div>
+      <p class="backup-note">把原站或旧试用版导出的 JSON 导入这里。原站存档保留，新增记录仅保存在本版。请勿向原站导入新版备份。</p>
+      <h3>导入存档</h3>
+      <p>选择 JSON 文件，或粘贴完整的备份文字。预览不会改动当前存档。</p>
+      <input type="file" id="backup-file" accept=".json,application/json,text/plain" hidden>
+      <button id="backup-select">选择备份文件</button>
+      <textarea id="backup-input" rows="3" aria-label="备份文字" placeholder="在这里粘贴备份文字" spellcheck="false" autocomplete="off"></textarea>
+      <button id="backup-preview" disabled>预览文字备份</button>
+      <div id="backup-previous" hidden>
+        <h3>上次覆盖前的存档</h3>
+        <p id="backup-time"></p>
+        <button id="backup-restore">预览并恢复</button>
+      </div>
+    </div>
+    <div id="backup-review" hidden>
+      <p id="backup-source"></p>
+      <table>
+        <thead><tr><th scope="col">项目</th><th scope="col">当前存档</th><th scope="col">待导入</th></tr></thead>
+        <tbody id="backup-compare"></tbody>
+      </table>
+      <p id="backup-warning"></p>
+      <div class="backup-buttons">
+        <button id="backup-cancel">取消</button>
+        <button id="backup-next" class="primary">继续导入</button>
+      </div>
+    </div>
+    <p role="status" id="backup-status"></p>
+  </dialog>
+  <dialog id="history-correction" aria-labelledby="correction-heading" aria-describedby="correction-target correction-note">
+    <h2 id="correction-heading">补标为已完成？</h2>
+    <p id="correction-target"></p>
+    <p id="correction-note">只更新训练记录和统计，不补发奖励，也不影响副本出战。</p>
+    <div class="actions">
+      <button id="correction-cancel" type="button" autofocus>取消</button>
+      <button id="correction-confirm" type="button" class="primary">确认补标</button>
+    </div>
+  </dialog>
   <dialog id="save-confirm" aria-labelledby="save-confirm-heading" aria-describedby="save-confirm-note">
     <h2 id="save-confirm-heading">这些动作练完了吗？</h2>
     <p id="save-confirm-note"></p>
@@ -306,12 +398,12 @@
   </dialog>
   <dialog id="welcome-calendar" aria-labelledby="welcome-title"><div class="welcome-cover"><div><h2 id="welcome-title">每日签到</h2><p>每日 5 积分 · 休息日也能领</p></div><img src="assets/calendar/sun-medal.webp" alt="" width="88" height="88"></div><div id="welcome-body"></div><div class="welcome-footer"><button id="close-welcome">稍后签到</button></div></dialog>
   <dialog id="dayforge-guide" aria-labelledby="guide-heading">
-    <div class="guide-head"><h2 id="guide-heading">DayForge 使用说明</h2><button id="close-guide" autofocus>关闭</button></div>
+    <div class="guide-head"><h2 id="guide-heading">炼途 DayForge 使用说明</h2><button id="close-guide" autofocus>关闭</button></div>
     <ul class="guide-steps">
       <li><div><h3>练前安排</h3><p>选好动作，点「开始训练」。逐组记录会自动勾选，只填汇总时请在练完后勾选。</p></div><button class="text-link nav-next" id="guide-plan">去选动作</button></li>
       <li><div><h3>练后补记</h3><p>选做过的动作，填上实际组数、次数和重量，再保存。</p></div><button class="text-link nav-next" id="guide-log">去补记</button></li>
       <li><div><h3>领取奖励</h3><p>签到领 5 分，保存训练后在结算领训练积分。首次训练及活跃奖励在每日任务领取。</p></div><button class="text-link nav-next" id="guide-rewards">看每日任务</button></li>
-      <li><div><h3>培养旅人</h3><p>用积分换装备，用强化石升级。接取副本后，保存当天训练就能出战。</p></div><button class="text-link nav-next" id="guide-traveler">查看旅人</button></li>
+      <li><div><h3>培养日光旅人</h3><p>用训练积分换装备，用强化石升级。接取副本后，完成并保存当天的训练即可出战。</p></div><button class="text-link nav-next" id="guide-traveler">查看旅人</button></li>
     </ul>
   </dialog>
   <dialog id="exercise-editor" aria-labelledby="editor-title">
@@ -325,6 +417,7 @@
             <label><input type="radio" name="kind" value="力量" checked><span>力量</span></label>
             <label><input type="radio" name="kind" value="有氧"><span>有氧</span></label>
           </div>
+          <label id="bodyweight-option"><input id="custom-bodyweight" type="checkbox"><span>自重动作<small>不填重量时按自重记录，负重时只填额外重量。</small></span></label>
         </fieldset>
         <div class="editor-field">
           <label id="custom-part-label" for="custom-part">部位</label>

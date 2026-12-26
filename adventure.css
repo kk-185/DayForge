@@ -1,16 +1,3 @@
-#home-help {
-  min-height:44px;
-  margin-top:5px;
-  padding-inline:0;
-  border:0;
-  background:transparent;
-  color:#ffebbc;
-  font-size:14px;
-  text-decoration:underline;
-  text-underline-offset:4px;
-}
-#home-help:hover {color:white}
-#home-help:focus-visible {outline-color:#ffe5a5}
 #dayforge-guide {
   width:min(590px,calc(100vw - 28px));
   max-height:calc(100dvh - 28px);
@@ -108,7 +95,7 @@
 .battle-turn b {color:var(--amber);font-variant-numeric:tabular-nums;white-space:nowrap}
 .battle-turn p {font-size:13px;margin-top:3px}
 @media(prefers-reduced-motion:no-preference) {
-  .play-rounds .battle-turn {animation:battle-turn-in 200ms ease-out both;animation-delay:calc(var(--turn-index)*85ms)}
+  .motionOn .play-rounds .battle-turn {animation:battle-turn-in 200ms ease-out both;animation-delay:calc(var(--turn-index)*85ms)}
   @keyframes battle-turn-in {from {opacity:0;transform:translateY(4px)} to {opacity:1;transform:translateY(0)}}
 }
 .encounter-actions {display:flex;flex-wrap:wrap;gap:8px}
