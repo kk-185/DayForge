@@ -373,12 +373,12 @@ const welcome = el("welcome-calendar");
 function welcomeToday() {
   const key=currentDay();
   if(welcome.open || document.querySelector("dialog[open]") || state.checkins?.[key]) return;
-  try{if(localStorage.getItem((document.baseURI.indexOf("file:")===0?"dayforge.local.rc034a.":"")+"liantu.lab.growth01.welcome")===key)return;}catch{return;}
+  try{if(localStorage.getItem((document.baseURI.indexOf("file:")===0?"dayforge.local.rc035.":"")+"liantu.lab.growth01.welcome")===key)return;}catch{return;}
   selectedDay=key;
   el("welcome-body").append(calendarLayout);
   renderCalendar();
   welcome.showModal();
-  try{localStorage.setItem((document.baseURI.indexOf("file:")===0?"dayforge.local.rc034a.":"")+"liantu.lab.growth01.welcome",key);}catch{ /* 不影响实际签到 */ }
+  try{localStorage.setItem((document.baseURI.indexOf("file:")===0?"dayforge.local.rc035.":"")+"liantu.lab.growth01.welcome",key);}catch{ /* 不影响实际签到 */ }
 }
 el("close-welcome").onclick=()=>{
   welcome.close();

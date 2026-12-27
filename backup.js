@@ -312,7 +312,7 @@ const {read,loadForDisplay,saveState,initializeStoredView}=(() => {
     const link=node("a");
     link.href=URL.createObjectURL(blob);
     const time=new Date().toTimeString().slice(0,8).replace(/:/g,"");
-    link.download="DayForge-2.0-RC03.4a-候选-"+currentDay()+"-"+time+(recoveryOnly?"-原文.txt":".json");
+    link.download="DayForge-2.0-RC03.5-候选-"+currentDay()+"-"+time+(recoveryOnly?"-原文.txt":".json");
     dialog.append(link);
     link.click();
     link.remove();
@@ -424,7 +424,7 @@ const {read,loadForDisplay,saveState,initializeStoredView}=(() => {
   next.onclick=async()=>{
     if(!pending)return;
     if(!next.classList.contains("final")){
-      el("backup-title").textContent="确认覆盖本地 2.0 RC03.4a 存档？";
+      el("backup-title").textContent="确认覆盖本地 2.0 RC03.5 存档？";
       el("backup-warning").textContent=pending.issue+"覆盖前会自动备份当前存档。本浏览器仅保留最近一次覆盖前的备份。";
       next.classList.add("final");
       next.textContent="确认覆盖";
