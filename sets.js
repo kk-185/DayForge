@@ -4,7 +4,7 @@ const setDialog=el("set-dialog");
 let setSession=null;
 for(const [id,unit] of [['set-reps','次数'],['set-weight','kg']]){
   const input=el(id);
-  input.type='text';
+  input.type='text';input.placeholder='未填';attachStepper(input,unit);
   input.oninput=()=>metricValue(input,unit);
 }
 

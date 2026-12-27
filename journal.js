@@ -373,12 +373,12 @@ const welcome = el("welcome-calendar");
 function welcomeToday() {
   const key=currentDay();
   if(welcome.open || document.querySelector("dialog[open]") || state.checkins?.[key]) return;
-  try{if(localStorage.getItem((document.baseURI.indexOf("file:")===0?"dayforge.local.rc032.":"")+"liantu.lab.growth01.welcome")===key)return;}catch{return;}
+  try{if(localStorage.getItem((document.baseURI.indexOf("file:")===0?"dayforge.local.rc034a.":"")+"liantu.lab.growth01.welcome")===key)return;}catch{return;}
   selectedDay=key;
   el("welcome-body").append(calendarLayout);
   renderCalendar();
   welcome.showModal();
-  try{localStorage.setItem((document.baseURI.indexOf("file:")===0?"dayforge.local.rc032.":"")+"liantu.lab.growth01.welcome",key);}catch{ /* 不影响实际签到 */ }
+  try{localStorage.setItem((document.baseURI.indexOf("file:")===0?"dayforge.local.rc034a.":"")+"liantu.lab.growth01.welcome",key);}catch{ /* 不影响实际签到 */ }
 }
 el("close-welcome").onclick=()=>{
   welcome.close();
@@ -425,11 +425,20 @@ function renderActivity() {
   }));
   el("stage-claim").disabled=earned<=collected;
   el("stage-claim").textContent=earned>collected?"领取 "+(earned-collected)+" 档奖励":collected===5?"阶段奖励已领完":"暂无待领奖励";
-  el("activity-list").replaceChildren(...actions.map(([name,done])=>{
-    const li=node("li");li.classList.toggle("complete",done);
-    li.append(node("span",name),node("small",done?"✓ 已达成":"+125 活跃"));
-    return li;
-  }));
+  const rows=[];
+  for(const done of [false,true]){
+    const group=actions.filter(pair=>pair[1]===done);
+    if(!group.length)continue;
+    const title=node("li",done?"已达成":"待达成","taskBand");
+    title.append(node("span",group.length+" 项"));
+    rows.push(title);
+    for(const [name] of group){
+      const li=node("li");li.classList.toggle("complete",done);
+      li.append(node("span",name),node("small",done?"✓ 已达成":score>=500?"活跃已满":"+125 活跃"));
+      rows.push(li);
+    }
+  }
+  el("activity-list").replaceChildren(...rows);
   const recorded=rewardRecords(taskDate).length>0, received=Boolean(state.dailyClaims?.[taskDate]);
   const pending=pendingTraining(taskDate), training=el("daily-training");
   training.hidden=!pending && (taskDate!==currentDay() || (recorded && !state.plans[taskDate]?.length));

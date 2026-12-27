@@ -270,7 +270,7 @@ function renderAdventure() {
     .find(([,battle])=>battle.encounterId===encounter.id && battle.turns?.length);
 
   el("encounter-image").classList.toggle("cleared",!!run && run.hp===0);
-  el("encounter-image").src="assets/adventure/"+encounter.id+".webp";
+  el("encounter-image").src="assets/adventure/"+(encounter.id==="gate"?"gate-pixel":encounter.id)+".webp";
   el("encounter-name").textContent=encounter.name;
   el("encounter-intro").textContent=encounter.intro;
   el("encounter-weakness").textContent="弱点 · "+encounter.weakness.join(" / ");

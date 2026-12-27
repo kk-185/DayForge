@@ -7,7 +7,7 @@ function dayforgeId(){
 }
 
 const el = id => document.getElementById(id);
-const key = (document.baseURI.indexOf("file:")===0?"dayforge.local.rc032.":"")+"liantu.lab.20261223.growth01";
+const key = (document.baseURI.indexOf("file:")===0?"dayforge.local.rc034a.":"")+"liantu.lab.20261223.growth01";
 const today = new Date();
 function localDate(date) {
   return [date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"), String(date.getDate()).padStart(2,"0")].join("-");
@@ -19,6 +19,12 @@ let recoveryOnly=true;
 let state = blank(), activeRecord = "", toastTimer;
 let taskDate = localDate(today);
 let view = "home";
+function dismissOldToast(){
+ const msg=el('toast');
+ if(msg&&msg.textContent){clearTimeout(toastTimer);msg.textContent=''}
+}
+document.addEventListener('pointerdown',dismissOldToast,true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Tab'||e.key===' ')dismissOldToast()},true);
 function notify(message) {
   clearTimeout(toastTimer);
   el("toast").textContent = message;
@@ -232,16 +238,18 @@ const exerciseArtByPart = {
   肩部:"shoulder", 背部:"back", 胸部:"chest", 核心:"core", 手臂:"arms", 腿部:"legs", 全身:"full"
 };
 let featuredExercise = "";
+function filterCards(search,part,env){
+ const q=normalize(search);
+ return catalog().filter(x=>(part==="全部部位"||x.parts.includes(part)||part==="有氧"&&x.kind==="有氧"||part==="自定义"&&state.custom.some(card=>card.id===x.id))&&
+ (env==="全部环境"||x.env.includes(env))&&matches(x,q));
+}
 function renderCards(preview=trainingPreview()) {
   const search=el("search").value,q=normalize(search),env=el("env").value,part=el("part").value;
   const filtered=Boolean(search) || env!=="全部环境" || part!=="全部部位";
   const grid=el("cards"),previous=grid.scrollTop;
   const focused=document.activeElement?.dataset.exercise;
   grid.replaceChildren();
-  const visible=catalog().filter(x=>{
-    const inPart=part==="全部部位" || x.parts.includes(part) || (part==="有氧" && x.kind==="有氧") || (part==="自定义" && state.custom.some(card=>card.id===x.id));
-    return inPart && (env==="全部环境" || x.env.includes(env)) && matches(x,q);
-  });
+  const visible=filterCards(search,part,env);
   const featuredIndex=visible.findIndex(x=>x.id===featuredExercise);
   if(featuredIndex>0)visible.unshift(...visible.splice(featuredIndex,1));
   for(const x of visible){
@@ -333,6 +341,139 @@ function discardInputs(day,id){
   }
   persistTrainingInputs();
 }
+
+// Opt-in stepper. Values live in integer hundredths until the explicit confirmation.
+
+// Opt-in stepper. Values live in integer hundredths until the explicit confirmation.
+function selectMetric(input,unit){
+ const doc=input.ownerDocument, dlg=doc.createElement('dialog'), win=doc.defaultView;
+ if(doc.querySelector('.stepPaper[open]')||!input.isConnected||input.disabled)return;
+ const weight=unit==='kg',distance=unit==='公里',fractional=weight||distance||unit==='分钟';
+ const old=trainingDigits(input.value);
+ const limit=unit==='相同组数'?30:unit==='次数'?999:fractional?9999.99:9999;
+ const max=Math.round(limit*100);
+ const allowed=fractional?validSetWeight(old):/^\d+$/.test(old);
+ if(old&&!allowed||Number(old)>limit){
+   input.focus();input.select();input.setAttribute('aria-invalid','true');
+   input.setCustomValidity('请先手动更正或清空原值，再用步进选择。');input.reportValidity();
+   input.addEventListener('input',()=>input.setCustomValidity(''),{once:true,capture:true});return;
+ }
+ let value=Math.round(Number(old||0)*100),step=distance?10:100;
+ const increments=weight?[0.1,0.5,1,2.5,5,10]:distance?[0.1,0.5,1,5]:unit==='分钟'?[0.5,1,5,10]:[1,5,10];
+ const title=unit==='kg'?'重量 · kg':unit==='次／组'?'每组次数':unit;
+ dlg.className='stepPaper';dlg.setAttribute('aria-label','选择'+title);
+ dlg.innerHTML='<header class="steptop"><strong></strong><button type="button" data-cancel>取消</button></header><div class="modes34" role="group" aria-label="选择方式"><button type="button" data-method="step" aria-pressed="true">步进</button><button type="button" data-method="roll" aria-pressed="false">滚轮</button></div><div class="stepvalues"><button type="button" aria-label="减少" data-less>−</button><output aria-live="polite"></output><button type="button" data-more aria-label="增加">＋</button></div><div class="stepsizes" role="group" aria-label="每次增减幅度">'+increments.map(n=>'<button type="button" data-inc="'+n+'">'+n+'</button>').join('')+'</div><div class="rollBox" hidden></div><button type="button" data-accept>确认数值</button>';
+ dlg.querySelector('strong').textContent=title;
+ const accept=dlg.querySelector('[data-accept]');
+ // One draft is shared by the two explicit modes. No wheel listener exists on an input.
+ const box=dlg.querySelector('.rollBox'),steps=dlg.querySelector('.stepsizes'),slots=[];
+ let rolling=false,busy=null;
+ function paint(){
+  for(const refresh of slots)refresh();
+  dlg.querySelector('output').textContent=value?String(value/100):'未填';
+  for(const btn of dlg.querySelectorAll('[data-inc]'))btn.setAttribute('aria-pressed',step===Math.round(100*btn.dataset.inc));
+  dlg.querySelector('[data-less]').disabled=value-step<1;
+  dlg.querySelector('[data-more]').disabled=value+step>max;
+  accept.disabled=value<=0||value>max;
+ }
+ function adjust(sign){const next=value+sign*step;if(next>0&&next<=max)value=next;paint()}
+ dlg.addEventListener('click',e=>{
+   const t=e.target.closest('button');if(!t)return;
+   if(t.hasAttribute('data-cancel'))return dlg.close();
+   if(busy)return;
+   if(t.dataset.method){
+    rolling=t.dataset.method==='roll';box.hidden=!rolling;steps.hidden=rolling;dlg.classList.toggle('rolling34',rolling);
+    for(const b of dlg.querySelectorAll('[data-method]'))b.setAttribute('aria-pressed',b===t);
+    if(rolling&&!slots.length)mountRolls();
+    paint();return
+   }
+   if(t.dataset.inc){step=Math.round(+t.dataset.inc*100);paint()}
+   if(t.hasAttribute('data-less'))adjust(-1);
+   if(t.hasAttribute('data-more'))adjust(1);
+   if(t===accept&&value>0&&value<=max&&input.isConnected){
+    input.value=String(value/100);
+    input.dispatchEvent(new win.Event('input',{bubbles:true}));dlg.close();
+   }
+ });
+ dlg.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.target.closest('.roll34'))return;
+  if(!rolling&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();adjust(['ArrowUp','ArrowRight'].includes(e.key)?1:-1)
+  }
+ });
+ function mountRolls(){
+  const ranges=fractional?[[unit+'整数部分',100,Math.floor(limit)],['十分位',10,9],['百分位',1,9]]:[[title,100,limit]];
+  box.innerHTML='<div class="wheelLine"></div><p>上下滑动选数，轻点上、下行微调。</p>';
+  const line=box.querySelector('.wheelLine');
+  for(const [label,power,top] of ranges){
+   if(power===10){const dot=doc.createElement('i');dot.textContent='.';line.append(dot)}
+   const reel=doc.createElement('div');reel.className='roll34';reel.tabIndex=0;
+   reel.setAttribute('role','spinbutton');reel.setAttribute('aria-label',label);
+   reel.setAttribute('aria-valuemin','0');reel.setAttribute('aria-valuemax',top);
+   reel.innerHTML='<div aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>';
+   line.append(reel);
+   const strip=reel.firstElementChild,digit=()=>Math.floor(value/power)%(top+1);
+   const bound=n=>Math.min(top,Math.max(0,n));
+   const set=n=>{value+=(bound(n)-digit())*power;paint()};
+   const unitHeight=()=>reel.clientHeight/3;
+   slots.push(()=>{
+    const n=digit();
+    reel.setAttribute('aria-valuenow',n);
+    for(let i=0;i<5;i++){
+     const v=n+i-2;strip.children[i].textContent=v<0||v>top?'':String(v);
+    }
+   });
+   let start=0,at=0,drag=false,lastWheel=-100;
+   const clear=()=>{busy=null;strip.style.transform='';reel.classList.remove('turning34')};
+   function slide(y){
+    const d=(start-y)/unitHeight();
+    if(Math.abs(start-y)>5)drag=true;
+    if(!drag)return;
+    const v=bound(at+d);
+    set(Math.round(v));strip.style.transform='translateY('+((Math.round(v)-v)*unitHeight())+'px)';
+   }
+   // A captured reel drag must not start a page fling or swallow the following tap.
+   reel.addEventListener('touchmove',e=>{if(e.cancelable&&e.touches.length===1)e.preventDefault()},{passive:false});
+   reel.addEventListener('pointerdown',e=>{
+    if(e.button!==0||busy||!e.isPrimary)return;
+    reel.focus({preventScroll:true});start=e.clientY;at=digit();drag=false;
+    busy={id:e.pointerId,target:reel};reel.setPointerCapture(e.pointerId);reel.classList.add('turning34');
+   });
+   const owned=e=>busy?.target===reel&&busy.id===e.pointerId;
+   reel.addEventListener('pointermove',e=>{if(owned(e))slide(e.clientY)});
+   reel.addEventListener('pointerup',e=>{
+    if(!owned(e))return;
+    slide(e.clientY);
+    if(!drag)set(at+Math.min(1,Math.max(-1,Math.floor((e.clientY-reel.getBoundingClientRect().top)/unitHeight())-1)));
+    clear()
+   });
+   for(const evt of ['lostpointercapture','pointercancel'])reel.addEventListener(evt,e=>{if(owned(e)){set(at);clear()}});
+   reel.addEventListener('wheel',e=>{
+    if(e.ctrlKey||e.metaKey)return;
+    e.preventDefault();
+    if(busy||!e.deltaY||e.timeStamp-lastWheel<46)return;
+    lastWheel=e.timeStamp;set(digit()+Math.sign(e.deltaY));
+   },{passive:false});
+   reel.addEventListener('keydown',e=>{
+    const change={ArrowUp:1,ArrowDown:-1,PageUp:10,PageDown:-10,Home:-top,End:top}[e.key];
+    if(typeof change==='number'&&!busy){e.preventDefault();set(digit()+change)}
+    if(e.key==='Enter'&&!busy){e.preventDefault();accept.focus()}
+   });
+  }
+ }
+ dlg.addEventListener('close',()=>dlg.remove(),{once:true});
+ doc.body.appendChild(dlg);paint();dlg.showModal();dlg.querySelector('[data-more]').focus({preventScroll:true});
+}
+
+function attachStepper(input,unit){
+ const label=input.parentNode;
+ if(!label||!input.isConnected&&label.tagName!=='LABEL'||label.querySelector('.meterKey'))return;
+ const key=node('button','±','meterKey');key.type='button';
+ key.setAttribute('aria-label','步进选择'+(input.getAttribute('aria-label')||unit));
+ key.setAttribute('aria-haspopup','dialog');key.onclick=e=>{e.preventDefault();selectMetric(input,unit)};
+ label.append(key);
+}
+
 function bindTrainingInput(input,day,id,unit,saved){
   const k=JSON.stringify([day,id,unit]);
   const prior=pendingInputs.get(k);
@@ -452,7 +593,7 @@ function renderPlan() {
       input.dataset.sessionControl="metric-"+unit;
       input.setAttribute("aria-label",x.name+" "+unit);
       bindTrainingInput(input,day,x.id,unit,item.values[unit]);
-      l.append(input,document.createTextNode(unit));fields.append(l);
+      input.placeholder='未填';l.append(node('span',unit),input);attachStepper(input,unit);fields.append(l);
     }
     if(!item.sets?.length) row.append(fields);
     if(metricFields(x).includes("次／组")) {
@@ -475,7 +616,7 @@ function renderPlan() {
   if(document.activeElement!==el("elapsed")||el("elapsed").dataset.day!==date()){
     const field=el("elapsed");
     field.dataset.day=date();
-    bindTrainingInput(field,day,null,'总时长',state.durations?.[day]);
+    attachStepper(field,'总时长');bindTrainingInput(field,day,null,'总时长',state.durations?.[day]);
   }
   list.scrollTop=scrollTop;
   if(focusedExercise && focusedControl){
@@ -730,10 +871,12 @@ const pageTitles={home:"今日训练",plan:"训练计划",calendar:"签到月历
   shop:"积分商城",draw:"补给抽取",traveler:"日光旅人",daily:"每日任务",companion:"伙伴",forge:"旅人强化",adventure:"旅人副本"};
 function render(){
   if(recoveryOnly)return;
-  document.title="炼途 DayForge 2.0 RC03.2 · "+(pageTitles[view]??pageTitles.home);
+  document.title="炼途 DayForge 2.0 RC03.4a · "+(pageTitles[view]??pageTitles.home);
   for(const id of ["home","plan","history","result","shop","daily","traveler","companion","calendar","forge","adventure"])el(id).hidden=id!==view;
   el("draw-page").hidden=view!=="draw";
-  el("bookWallet").textContent=state.balance+" 积分";const navParent={draw:"shop",calendar:"home",daily:"home",forge:"traveler",adventure:"traveler",companion:"traveler"};
+  document.body.dataset.cover=state.notebook?.theme||'B';
+  const wallet=el("bookWallet");wallet.textContent='';wallet.append(node('b',String(state.balance)),document.createTextNode('积分'));
+  const navParent={draw:"shop",calendar:"home",daily:"home",forge:"traveler",adventure:"traveler",companion:"traveler"};
   document.querySelectorAll("nav button").forEach(b=>{if(b.dataset.book===({plan:"plan",history:"history",result:"history",daily:"home",calendar:"home"}[view]||"player"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   if(view==="home")renderHome();
   if(view==="calendar" || el("welcome-calendar").open)renderCalendar();

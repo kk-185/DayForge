@@ -459,3 +459,70 @@ body.motionOn{--field-motion:border-color .15s,background .15s}
 }
 
 #save-alert:not([hidden]){position:sticky;top:44px;z-index:10001;margin:0;padding:12px 5%;background:#842c19;color:white;font-size:15px;line-height:1.55}
+
+
+body{--p33:#255449;--pp33:#fcfaf0;--edge33:#829589;--accent33:#a13923}
+body[data-theme=A],body[data-cover=A]{--p33:#783b22;--pp33:#fff6e8;--edge33:#b58b73;--accent33:#993013}
+body[data-theme=C],body[data-cover=C]{--p33:#173d43;--pp33:#faf6e9;--edge33:#70948d;--accent33:#a44028}
+body button:focus-visible,body :is(summary,select,input,textarea,a):focus-visible{outline:2px solid var(--accent33);outline-offset:2px}
+body[data-theme=C] main button:focus-visible,body[data-theme=C] :is(.barDF,.tabsDF,.mast) button:focus-visible{outline-color:#ffdc85}
+body :is(input:not([type=checkbox],[type=radio]),textarea,select){accent-color:var(--p33);caret-color:currentColor;border-color:var(--edge33);border-radius:4px}
+body .stepPaper{margin:auto;position:fixed;inset:0;padding:10px 18px 18px;background:var(--pp33);color:var(--p33);width:min(94vw,356px);max-width:none;border:1px solid var(--edge33);border-radius:10px;max-height:92vh;max-height:92dvh;box-shadow:0 14px 35px #142a2533;font:16px/1.4 system-ui;overscroll-behavior:contain}
+.stepPaper::backdrop{background:#081e1bb0}
+body .stepPaper .steptop{position:static;display:flex;align-items:center;justify-content:space-between;border:0;border-bottom:1px solid var(--edge33);width:100%;height:auto;background:none;transform:none;box-shadow:none;padding-bottom:4px}
+.stepPaper .steptop strong{font-size:18px}
+body .stepPaper button,body button.meterKey{background:transparent;border:1px solid transparent;border-radius:5px;min-height:44px;min-width:40px;padding:0 4px;color:inherit;font:600 15px/1.2 system-ui;box-shadow:none}
+body .stepPaper button:disabled{opacity:.48}
+.stepvalues{display:grid;align-items:center;grid-template-columns:52px 1fr 52px;gap:5px;text-align:center;margin:16px 0}
+body .stepvalues button{font-size:24px;border:1px solid var(--edge33);height:52px}
+.stepvalues output{font-size:clamp(23px,6vw,32px);font-weight:760;font-variant-numeric:tabular-nums}
+.stepsizes{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:12px}
+.stepPaper .stepsizes:has(button:nth-child(4):last-child){grid-template-columns:repeat(4,1fr)}
+.stepPaper .stepsizes button:before{content:"±";font-weight:400;margin-right:2px}
+body .stepsizes button[aria-pressed=true]{border-color:currentColor;background:#6987691e}
+body .stepPaper [data-accept]{background:var(--p33);color:var(--pp33);width:100%;min-height:48px}
+body .stepPaper button:focus-visible,body button.meterKey:focus-visible{outline:2px solid var(--accent33);outline-offset:-3px}
+body .metric{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr));gap:6px}
+body .metric label,.set-fields label{display:grid;grid-template-columns:minmax(0,1fr) 40px;align-items:center;min-width:0;position:relative;font-size:14px}
+body .metric input,body .set-fields input{grid-row:2;min-width:0;width:100%;height:44px;margin:0;font-size:16px;color:var(--p33);background:var(--pp33);padding:3px 5px;text-align:center;border:1px solid var(--edge33);border-radius:4px 0 0 4px}
+body :is(.set-fields,.metric) button.meterKey{grid-row:2;font-size:20px;border:1px solid var(--edge33);border-left:0;border-radius:0 4px 4px 0;color:var(--p33)}
+body .set-fields label{grid-template-rows:minmax(24px,auto) auto}
+body #duration-label{flex-wrap:wrap;gap:4px}body #duration-label input{margin-left:auto}body #duration-label .meterKey{font-size:20px;border-color:var(--edge33)}
+@media(max-width:370px){body .set-fields{grid-template-columns:1fr}}
+
+/* Keep the value and stepper together, even where old phones reversed the label flex direction. */
+body .session .metric{display:grid;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));align-items:end}
+body .session .metric label,body #set-form .set-fields label{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:0;line-height:1.4}
+body .session .metric label input,body #set-form .set-fields label input{grid-row:2;grid-column:1;min-width:0;width:100%;margin:0;padding:4px}
+body .session .metric label button.meterKey,body #set-form .set-fields label button.meterKey{grid-column:2;grid-row:2;margin:0}
+body .session .metric label{grid-template-rows:23px 44px}
+body .session .metric label>span{grid-column:1/-1}
+body #set-form .set-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:10px}
+@media(max-width:445px){body .session .metric{grid-template-columns:1fr 1fr}body .session .metric label:nth-child(3){grid-column:1/-1}}
+
+body .stepPaper [hidden]{display:none!important}
+body .stepPaper .modes34{margin:8px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--edge33)}
+body .stepPaper .modes34 button{border-radius:0;font-size:15px;color:var(--p33);min-height:42px}
+body .stepPaper .modes34 button[aria-pressed=true]{box-shadow:inset 0 -3px var(--p33);background:#889b7617;font-weight:760}
+body .rolling34 .stepvalues{display:block;border:0;background:none;margin:5px 0 8px;text-align:center}
+body .rolling34 .stepvalues button{display:none}
+body .rolling34 output{font-size:26px;line-height:1.35;color:var(--p33);font-variant-numeric:tabular-nums}
+body .stepPaper .wheelLine{--notch:46px;display:flex;position:relative;align-items:center;background:linear-gradient(180deg,#7088630e,transparent 20%,transparent 80%,#7088630e);border-radius:6px;max-width:100%}
+body .stepPaper .wheelLine:before{content:'';position:absolute;top:33.3333%;height:33.3333%;width:100%;box-sizing:border-box;border-block:1px solid var(--edge33);background:#728e6b1c;pointer-events:none}
+body .stepPaper .wheelLine>i{font-size:28px;line-height:1;font-style:normal;color:var(--p33);font-weight:750}
+body .stepPaper .roll34{box-sizing:border-box;flex:1;position:relative;min-width:0;touch-action:none;height:calc(var(--notch)*3);cursor:ns-resize;overflow:hidden;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:6px}
+body .stepPaper .roll34:first-child{flex:1.55}
+body .stepPaper .roll34>div{position:absolute;left:0;right:0;top:calc(-1 * var(--notch));pointer-events:none}
+body .stepPaper .roll34 b{display:block;line-height:var(--notch);height:var(--notch);font-weight:470;text-align:center;font-size:21px;color:var(--p33);font-variant-numeric:tabular-nums;opacity:.68}
+body .stepPaper .roll34 b:nth-child(3){font-weight:780;opacity:1;font-size:26px}
+body .stepPaper .roll34.turning34{background:#ba88371a}
+body .stepPaper .roll34:focus-visible{outline:2px dashed var(--accent33);outline-offset:-3px}
+body .stepPaper .rollBox p{margin:10px 0 14px;line-height:1.5;font-size:13px;color:var(--p33);text-align:center}
+@media(max-height:495px){
+ body .stepPaper.rolling34 .wheelLine{--notch:36px}
+ body .rolling34 .rollBox p{display:none}
+ body .stepPaper.rolling34{padding-block:4px}
+ body .rolling34 .stepvalues{margin:3px auto}
+ body .rolling34 .modes34{margin:0}
+ body .stepPaper [data-accept]{position:sticky;bottom:0}
+}

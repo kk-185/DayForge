@@ -2,7 +2,7 @@
 
 // 原版子页也可独立刷新。偏好由外层持有，系统减少动效始终优先。
 const siteMotion=(()=>{
-  const storageKey=(document.baseURI.indexOf("file:")===0?"dayforge.local.rc032.":"")+"liantu.lab.growth01.motion";
+  const storageKey=(document.baseURI.indexOf("file:")===0?"dayforge.local.rc034a.":"")+"liantu.lab.growth01.motion";
   const media=matchMedia("(prefers-reduced-motion: reduce)");
   let optedIn=true;
   try{optedIn=localStorage.getItem(storageKey)!=="off"}catch{}
