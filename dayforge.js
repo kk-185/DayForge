@@ -7,7 +7,7 @@ function dayforgeId(){
 }
 
 const el = id => document.getElementById(id);
-const key = (document.baseURI.indexOf("file:")===0?"dayforge.local.rc035.":"")+"liantu.lab.20261223.growth01";
+const key = (document.baseURI.indexOf("file:")===0?"dayforge.local.rc036.":"")+"liantu.lab.20261223.growth01";
 const today = new Date();
 function localDate(date) {
   return [date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"), String(date.getDate()).padStart(2,"0")].join("-");
@@ -370,7 +370,10 @@ function selectMetric(input,unit){
  let rolling=false,busy=null;
  function paint(){
   for(const refresh of slots)refresh();
-  dlg.querySelector('output').textContent=value?String(value/100):'未填';
+  const reading=dlg.querySelector('output');
+  reading.textContent=value?String(value/100):'未填';
+  reading.dataset.unit=value?({'相同组数':'组','次数':'次','次／组':'次','总时长':'分钟'}[unit]||unit):'';
+  reading.dataset.length=reading.textContent.length;
   for(const btn of dlg.querySelectorAll('[data-inc]'))btn.setAttribute('aria-pressed',step===Math.round(100*btn.dataset.inc));
   dlg.querySelector('[data-less]').disabled=value-step<1;
   dlg.querySelector('[data-more]').disabled=value+step>max;
@@ -871,7 +874,7 @@ const pageTitles={home:"今日训练",plan:"训练计划",calendar:"签到月历
   shop:"积分商城",draw:"补给抽取",traveler:"日光旅人",daily:"每日任务",companion:"伙伴",forge:"旅人强化",adventure:"旅人副本"};
 function render(){
   if(recoveryOnly)return;
-  document.title="炼途 DayForge 2.0 RC03.5 · "+(pageTitles[view]??pageTitles.home);
+  document.title="炼途 DayForge 2.0 RC03.6 · "+(pageTitles[view]??pageTitles.home);
   for(const id of ["home","plan","history","result","shop","daily","traveler","companion","calendar","forge","adventure"])el(id).hidden=id!==view;
   el("draw-page").hidden=view!=="draw";
   document.body.dataset.cover=state.notebook?.theme||'B';

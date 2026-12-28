@@ -526,3 +526,42 @@ body .stepPaper .rollBox p{margin:10px 0 14px;line-height:1.5;font-size:13px;col
  body .rolling34 .modes34{margin:0}
  body .stepPaper [data-accept]{position:sticky;bottom:0}
 }
+
+/* The native plan and the notebook share selectMetric(). */
+body .stepPaper button,body .stepPaper .modes34 button{min-width:44px;min-height:44px}
+body .stepPaper .stepvalues{grid-template-columns:46px minmax(0,1fr) 46px;gap:4px;min-height:62px;margin:14px 0}
+body .stepPaper .stepvalues output{font:750 42px/1.25 system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em;color:var(--p33)}
+body .stepPaper .stepvalues output::after{content:attr(data-unit);font-size:16px;font-weight:600;letter-spacing:0;margin-left:5px}
+body .stepPaper .stepvalues output[data-unit=""]{font-size:26px;font-weight:600}
+body .stepPaper .stepvalues output[data-unit=""]::after{display:none}
+body .stepPaper .stepvalues output:is([data-length="6"],[data-length="7"]){font-size:34px}
+body .stepPaper .stepvalues button{height:46px;border:1px solid var(--edge33);border-radius:50%;font-size:22px;font-weight:500}
+body .stepPaper .stepsizes{gap:5px;margin-bottom:16px}
+body .stepPaper .stepsizes button{font-size:14px;font-weight:500}
+body .stepPaper .stepsizes button[aria-pressed=true]{border:1px solid var(--edge33);background:#72826816;font-weight:700}
+/* Keep the live region and per-column spinbuttons. Only one row is visible as the selected value. */
+body .stepPaper.rolling34 .stepvalues{position:absolute;clip-path:inset(50%);clip:rect(0,0,0,0);height:1px;width:1px;min-height:0;margin:0;overflow:hidden}
+body .stepPaper .wheelLine{--notch:52px;margin-top:14px;background:none;justify-content:center}
+body .stepPaper .wheelLine .roll34:not(:only-child){max-width:54px}
+body .stepPaper .wheelLine .roll34:first-child:not(:only-child){max-width:96px}
+body .stepPaper .wheelLine:before{top:var(--notch);height:var(--notch);left:0;border-block:1px solid var(--edge33);border-radius:4px;background:#90855b22}
+body .stepPaper .wheelLine>i{position:relative;color:var(--p33);font-size:32px}
+body .stepPaper .roll34 b{font-size:17px;color:var(--p33);opacity:.78}
+body .stepPaper .roll34 b:nth-child(3){font-size:32px;font-weight:750;color:var(--p33)}
+body .stepPaper .roll34:focus-visible{outline:2px dashed var(--accent33);outline-offset:0}
+body .stepPaper .roll34.turning34{background:none}
+@media(max-width:360px){
+ body .stepPaper{padding-inline:14px}
+ body .stepPaper .stepvalues output{font-size:38px}
+ body .stepPaper .stepvalues output[data-length="5"]{font-size:34px}
+ body .stepPaper .stepvalues output:is([data-length="6"],[data-length="7"]){font-size:29px}
+ body .stepPaper .stepvalues output::after{font-size:14px}
+}
+@media(max-height:495px){
+ body .stepPaper .stepvalues{margin:5px 0;min-height:48px}
+ body .stepPaper .stepsizes{margin-bottom:6px}
+ body .stepPaper.rolling34 .wheelLine{--notch:44px;margin-top:5px;margin-bottom:5px}
+}
+body .session .metric label,body #set-form .set-fields label{grid-template-columns:minmax(0,1fr) 44px}
+body .session .metric label button.meterKey,body #set-form .set-fields label button.meterKey,body #duration-label button.meterKey{min-width:44px;min-height:44px}
+
