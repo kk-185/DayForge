@@ -373,12 +373,12 @@ const welcome = el("welcome-calendar");
 function welcomeToday() {
   const key=currentDay();
   if(welcome.open || document.querySelector("dialog[open]") || state.checkins?.[key]) return;
-  try{if(localStorage.getItem((document.baseURI.indexOf("file:")===0?"dayforge.local.rc036.":"")+"liantu.lab.growth01.welcome")===key)return;}catch{return;}
+  try{if(localStorage.getItem((document.baseURI.indexOf("file:")===0?"dayforge.local.rc038a.":"")+"liantu.lab.growth01.welcome")===key)return;}catch{return;}
   selectedDay=key;
   el("welcome-body").append(calendarLayout);
   renderCalendar();
   welcome.showModal();
-  try{localStorage.setItem((document.baseURI.indexOf("file:")===0?"dayforge.local.rc036.":"")+"liantu.lab.growth01.welcome",key);}catch{ /* 不影响实际签到 */ }
+  try{localStorage.setItem((document.baseURI.indexOf("file:")===0?"dayforge.local.rc038a.":"")+"liantu.lab.growth01.welcome",key);}catch{ /* 不影响实际签到 */ }
 }
 el("close-welcome").onclick=()=>{
   welcome.close();
@@ -414,11 +414,14 @@ function renderActivity() {
   el("activity-date").textContent=dayDate(taskDate).toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"long"});
   el("activity-value").textContent=score;
   el("activity-meter").value=score;
+  el("stage-caption").textContent="已达成 "+actions.filter(pair=>pair[1]).length+" / "+actions.length+" 项 · 任意 4 项满档";
+  el("stage-total").textContent="满档共 "+stages.reduce((total,x)=>total+(x.points||0),0)+" 积分和 1 枚强化石";
   el("activity-milestones").replaceChildren(...stages.map((stage,i)=>{
     const status=i<collected?"已领":i<earned?"可领取":"待达成";
     const cell=node("div","","milestone");
     cell.dataset.status=status;
-    const icon=node("span",stage.stone?"◆":"✦");
+    cell.style.setProperty("--at",100*(i+1)*100/el("activity-meter").max+"%");
+    const icon=node("span",i<collected?"✓":i<earned?"✦":"");
     icon.setAttribute("aria-hidden","true");
     cell.append(icon,node("b",String((i+1)*100)),node("small",stage.stone?"强化石×1":"+"+stage.points+"分"),node("small",status));
     return cell;
@@ -461,7 +464,8 @@ el("stage-claim").onclick=()=>{
       if(reward.stone)putInBag("stone",reward.stone);
     }
     (state.activityClaims ||= {})[key]=earned;
-    return "阶段奖励已入账";
+    const prizes=stages.slice(collected,earned);
+    return "已领取 "+prizes.length+" 档 · "+[prizes.some(x=>x.points)?"积分 +"+prizes.reduce((n,x)=>n+(x.points||0),0):"",prizes.some(x=>x.stone)?"强化石 ×1":""].filter(Boolean).join(" · ");
   });
 };
 

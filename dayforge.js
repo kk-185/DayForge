@@ -7,7 +7,7 @@ function dayforgeId(){
 }
 
 const el = id => document.getElementById(id);
-const key = (document.baseURI.indexOf("file:")===0?"dayforge.local.rc036.":"")+"liantu.lab.20261223.growth01";
+const key = (document.baseURI.indexOf("file:")===0?"dayforge.local.rc038a.":"")+"liantu.lab.20261223.growth01";
 const today = new Date();
 function localDate(date) {
   return [date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"), String(date.getDate()).padStart(2,"0")].join("-");
@@ -159,27 +159,60 @@ function openView(name, writeRoute=true) {
   if(writeRoute && location.hash!=="#"+path){
     window.dayBridge.pushNative(path);
   }
+  const prior37=view;
   view=name;
   render();
+  if(prior37!==name&&["adventure","daily"].includes(name))arrival37(el(name),false);
   if(view==="adventure")prepareAdventure();
   if(view==="history") markHistoryVisit();
   window.scrollTo(0,0);
   if(name==="companion" && writeRoute) el("companion-heading").focus({preventScroll:true});
 }
 function toggle(id, removeOnly=false) {
-  change(()=>{
-    const items=state.plans[date()] ||= [];
+  const day=date();
+  let added=false;
+  return change(()=>{
+    if(day!==date()||view!=="plan")return;
+    const items=state.plans[day] ||= [];
     const index=items.findIndex(x=>x.id===id);
     if(index>=0){discardInputs(date(),id);items.splice(index,1);return "已移除，额外积分名额已更新";}
     if(removeOnly)return;
     const loggedAfterTraining=!el("log-mode").hidden && date()<=currentDay();
+    added=true;
     items.push({id,done:loggedAfterTraining,values:{}});
     if(date()===currentDay()) (state.plannedDays ||= {})[date()]=true;
     return loggedAfterTraining?"已记为做过，保存前可以修改":"已加入训练计划";
+  }).then(ok=>{
+    if(!ok||!added||view!=="plan"||date()!==day||day>currentDay())return;
+    const row=el("list").querySelector('[data-session-exercise="'+CSS.escape(id)+'"]');
+    if(!row)return;
+    const layout=row.closest(".layout");
+    if(matchMedia("(max-width:750px)").matches&&layout.dataset.panel==="library"){
+      row.classList.add("newRow37");
+      const close=node("button","收起，继续选动作","fold37");
+      close.onclick=()=>{row.classList.remove("newRow37");el("library-heading").scrollIntoView({block:"start"})};
+      row.append(close);row.scrollIntoView({block:"center"});
+    }else if(row.offsetHeight)row.scrollIntoView({block:"nearest"});
   });
 }
-const matches = (x,q) => [x.name,...x.aliases].some(s=>normalize(s).includes(q));
+// 同义词仅用于检索。不会成为奖励身份名或改写自建动作。
+const searchWords37={walk:['健走','走路','快步走','步行'],wallPush:['靠墙俯卧撑','墙推','伏地挺身'],kneePush:['跪姿撑','伏地挺身'],bench:['平板卧推','卧推'],cableRow:['坐姿划船','拉背'],treadmill:['跑步','跑步机']};
+const matches = (x,q) => [x.name,...x.aliases,...(searchWords37[x.id]||[]),...x.parts].some(s=>normalize(s).includes(q));
+function library37(){
+ const current=catalog(),taken=new Set(current.map(x=>rewardIdentity(x.id)));
+ return current.concat(previousExercises.filter(x=>!taken.has(rewardIdentity(x.id))&&
+  (!metricFields(x).includes("分钟")||x.id==="walk")));
+}
+function matchesEnvironment37(x,env){
+ if(env==='全部环境')return true;
+ if(env==='自重')return bodyweightIds.has(x.id)||!!x.bodyweight;
+ if(env==='哑铃')return x.name.includes('哑铃');
+ if(env==='杠铃')return x.name.includes('杠铃');
+ if(env==='器械')return x.id==='pullUp'||/器械|史密斯|绳索|机|龙门架|滑轮/.test(x.name);
+ return x.env.includes(env);
+}
 function showPanel(name) {
+  el("list").querySelector(".newRow37")?.classList.remove("newRow37");
   document.querySelector(".layout").dataset.panel=name;
   document.querySelectorAll(".mobile-switch button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.panel===name));
 }
@@ -196,13 +229,22 @@ function renderWeek() {
   el("plan-date").textContent=selected.toLocaleDateString("zh-CN",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
   const week=el("week");
   const trained=trainingDays(state.records);
+  const pending=new Set(state.records.filter(r=>r.items.some(x=>!countsAsTraining(x)&&hasTrainingData(x))).map(r=>r.date));
   week.replaceChildren();
   for(let i=0;i<7;i++){
     const day=new Date(first);day.setDate(first.getDate()+i);
     const key=localDate(day), button=node("button","","weekday");
     const logged=trained.has(key);
     button.append(node("span",["一","二","三","四","五","六","日"][i]),node("b",String(day.getDate())));
-    button.setAttribute("aria-label",key+(logged?"，有训练记录":""));
+    const signed=!!state.checkins?.[key], temp=pending.has(key);
+    const marks=node("i","","marks38");
+    marks.setAttribute("aria-hidden","true");
+    if(logged)marks.append(node("i","","dot38"));
+    if(temp)marks.append(node("i","","ring38"));
+    if(signed)marks.append(node("i","","tick38"));
+    button.append(marks);
+    button.setAttribute("aria-label",key+(logged?"，有训练记录":"")+(temp?"，有暂存":"")+(signed?"，已签到":""));
+    if(key===currentDay())button.setAttribute("aria-current","date");
     button.setAttribute("aria-pressed",key===date());
     button.classList.toggle("logged",logged);
     button.onclick=()=>{el("date").value=key;renderPlan();week.children[i].focus({preventScroll:true});};
@@ -240,8 +282,8 @@ const exerciseArtByPart = {
 let featuredExercise = "";
 function filterCards(search,part,env){
  const q=normalize(search);
- return catalog().filter(x=>(part==="全部部位"||x.parts.includes(part)||part==="有氧"&&x.kind==="有氧"||part==="自定义"&&state.custom.some(card=>card.id===x.id))&&
- (env==="全部环境"||x.env.includes(env))&&matches(x,q));
+ return library37().filter(x=>(part==="全部部位"||x.parts.includes(part)||part==="有氧"&&metricFields(x).includes("公里")||part==="自定义"&&state.custom.some(card=>card.id===x.id))&&
+ matchesEnvironment37(x,env)&&matches(x,q));
 }
 function renderCards(preview=trainingPreview()) {
   const search=el("search").value,q=normalize(search),env=el("env").value,part=el("part").value;
@@ -255,7 +297,7 @@ function renderCards(preview=trainingPreview()) {
   for(const x of visible){
     const added=preview.byId.has(x.id), b=node("button","","card");
     const points=preview.label(x);
-    const bodyweight=x.kind==="力量" && x.bodyweight===true;
+    const bodyweight=bodyweightIds.has(x.id)||!!x.bodyweight;
     b.dataset.exercise=x.id;b.setAttribute("aria-pressed",added);b.setAttribute("aria-label",[x.name,bodyweight?"自重":"",points,added?"已选，点击移除":"添加"].filter(Boolean).join("，"));
     const copy=node("span","","card-copy"), meta=node("span","","card-meta");
     const icon=node("span","","selection-icon");
@@ -278,8 +320,8 @@ function renderCards(preview=trainingPreview()) {
   el("clear-filters").hidden=!filtered;
   el("clear-search").hidden=!search;
   if(!visible.length){
-    const outdoor=env==="户外" && !exercises.some(x=>x.env.includes("户外"));
-    grid.append(node("p",outdoor ? "没有符合当前筛选的动作。默认动作都在健身房完成，户外可以自建动作。" : "未找到动作"));
+    const outdoor=env==="户外";
+    grid.append(node("p",outdoor ? "没有匹配的户外动作，试试清除筛选或搜“快走”。" : "未找到动作"));
   }
   grid.scrollTop=previous;
   if(focused)grid.querySelector('[data-exercise="'+CSS.escape(focused)+'"]')?.focus({preventScroll:true});
@@ -360,36 +402,31 @@ function selectMetric(input,unit){
  }
  let value=Math.round(Number(old||0)*100),step=distance?10:100;
  const increments=weight?[0.1,0.5,1,2.5,5,10]:distance?[0.1,0.5,1,5]:unit==='分钟'?[0.5,1,5,10]:[1,5,10];
- const title=unit==='kg'?'重量 · kg':unit==='次／组'?'每组次数':unit;
+ const title=unit==='kg'?(input.closest('.numberBox')?.querySelector('label')?.textContent ||'重量 · kg'):unit==='次／组'?'每组次数':unit;
  dlg.className='stepPaper';dlg.setAttribute('aria-label','选择'+title);
- dlg.innerHTML='<header class="steptop"><strong></strong><button type="button" data-cancel>取消</button></header><div class="modes34" role="group" aria-label="选择方式"><button type="button" data-method="step" aria-pressed="true">步进</button><button type="button" data-method="roll" aria-pressed="false">滚轮</button></div><div class="stepvalues"><button type="button" aria-label="减少" data-less>−</button><output aria-live="polite"></output><button type="button" data-more aria-label="增加">＋</button></div><div class="stepsizes" role="group" aria-label="每次增减幅度">'+increments.map(n=>'<button type="button" data-inc="'+n+'">'+n+'</button>').join('')+'</div><div class="rollBox" hidden></div><button type="button" data-accept>确认数值</button>';
+ dlg.innerHTML='<header class="steptop"><strong></strong><button type="button" data-cancel>取消</button></header><div class="stepvalues"><button type="button" aria-label="减少" data-less>−</button><div class="rollBox"></div><output aria-live="polite"></output><button type="button" data-more aria-label="增加">＋</button></div><div class="stepsizes" role="group" aria-label="每次增减幅度">'+increments.map(n=>'<button type="button" data-inc="'+n+'">'+n+'</button>').join('')+'</div><button type="button" data-accept>确认数值</button>';
  dlg.querySelector('strong').textContent=title;
  const accept=dlg.querySelector('[data-accept]');
  // One draft is shared by the two explicit modes. No wheel listener exists on an input.
  const box=dlg.querySelector('.rollBox'),steps=dlg.querySelector('.stepsizes'),slots=[];
- let rolling=false,busy=null;
+ let busy=null;
  function paint(){
   for(const refresh of slots)refresh();
   const reading=dlg.querySelector('output');
-  reading.textContent=value?String(value/100):'未填';
+  reading.textContent=value?String(value/100):'';
   reading.dataset.unit=value?({'相同组数':'组','次数':'次','次／组':'次','总时长':'分钟'}[unit]||unit):'';
   reading.dataset.length=reading.textContent.length;
   for(const btn of dlg.querySelectorAll('[data-inc]'))btn.setAttribute('aria-pressed',step===Math.round(100*btn.dataset.inc));
   dlg.querySelector('[data-less]').disabled=value-step<1;
   dlg.querySelector('[data-more]').disabled=value+step>max;
   accept.disabled=value<=0||value>max;
+  accept.textContent=value?'确认数值':'滑动或点加号选数';
  }
  function adjust(sign){const next=value+sign*step;if(next>0&&next<=max)value=next;paint()}
  dlg.addEventListener('click',e=>{
    const t=e.target.closest('button');if(!t)return;
    if(t.hasAttribute('data-cancel'))return dlg.close();
    if(busy)return;
-   if(t.dataset.method){
-    rolling=t.dataset.method==='roll';box.hidden=!rolling;steps.hidden=rolling;dlg.classList.toggle('rolling34',rolling);
-    for(const b of dlg.querySelectorAll('[data-method]'))b.setAttribute('aria-pressed',b===t);
-    if(rolling&&!slots.length)mountRolls();
-    paint();return
-   }
    if(t.dataset.inc){step=Math.round(+t.dataset.inc*100);paint()}
    if(t.hasAttribute('data-less'))adjust(-1);
    if(t.hasAttribute('data-more'))adjust(1);
@@ -400,13 +437,13 @@ function selectMetric(input,unit){
  });
  dlg.addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.target.closest('.roll34'))return;
-  if(!rolling&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
    e.preventDefault();adjust(['ArrowUp','ArrowRight'].includes(e.key)?1:-1)
   }
  });
  function mountRolls(){
   const ranges=fractional?[[unit+'整数部分',100,Math.floor(limit)],['十分位',10,9],['百分位',1,9]]:[[title,100,limit]];
-  box.innerHTML='<div class="wheelLine"></div><p>上下滑动选数，轻点上、下行微调。</p>';
+  box.innerHTML='<div class="wheelLine"></div>';
   const line=box.querySelector('.wheelLine');
   for(const [label,power,top] of ranges){
    if(power===10){const dot=doc.createElement('i');dot.textContent='.';line.append(dot)}
@@ -465,7 +502,7 @@ function selectMetric(input,unit){
   }
  }
  dlg.addEventListener('close',()=>dlg.remove(),{once:true});
- doc.body.appendChild(dlg);paint();dlg.showModal();dlg.querySelector('[data-more]').focus({preventScroll:true});
+ doc.body.appendChild(dlg);mountRolls();paint();dlg.showModal();dlg.querySelector('[data-more]').focus({preventScroll:true});
 }
 
 function attachStepper(input,unit){
@@ -554,17 +591,17 @@ function renderPlan() {
   el("session-start").hidden=!number;
   el("session-start").textContent=date()>currentDay() ? "查看训练安排" : !el("log-mode").hidden || date()<currentDay() ? "填写训练记录" : done ? "继续记录训练" : "开始训练";
   const postTraining=!el("log-mode").hidden;
-  el("session-hint").hidden=!number || date()>currentDay();
-  el("session-hint").textContent=postTraining ? "填写实际训练数据，确认后保存。" : "记下第一组会自动勾选。只填汇总时，练完请勾选。";
+  el("session-hint").hidden=!number || date()>currentDay() || postTraining;
+  el("session-hint").textContent="逐组自动勾选，汇总需手动勾选。";
   el("save").textContent=date()>currentDay() ? "训练当天可结算" : !postTraining && done && date()===currentDay() ? "结束训练，查看结算" : "保存训练记录";
   el("selected-count").textContent=number;
   el("hero-status").textContent=number ? postTraining ? "已选 "+number+" 项 · 待保存" : "已完成 "+done+" / "+number+" 项" : "";
   const isToday=date()===currentDay();
-  el("quota").hidden=el("slots").hidden=!isToday;
-  el("quota").replaceChildren(
-    node("strong","本次预计 "+total+" 分"),
-    node("span","额外名额 "+bonusSlots+" 项 · 已结算 "+used+"，预计 "+extraCount)
-  );
+  el("save").hidden=!number;
+  el("quota").hidden=!number || (isToday&&!done&&!total);
+  el("quota").replaceChildren(node("strong",isToday?(total?"预计 +"+total+" 分":"本次 0 分 · 已结算或达到上限"):date()<currentDay()?"历史补记不发积分":"训练当天结算"));
+  el("rules38").hidden=!isToday || !number;
+  el("extra38").textContent="额外名额 "+bonusSlots+" 项 · 已结算 "+used+" · 本次 "+extraCount;
   el("slots").replaceChildren(...Array.from({length:bonusSlots},(_,i)=>node("i","",i<used?"used":i<used+extraCount?"filled":"")));
   el("base-quota").textContent=isToday ? "基础分每项 +5 · 已结算 "+Math.min(baseSlots,budget.basePaid/basePoints)+"/6。额外分按完成项递补，同批按计划顺序。" : date()<currentDay() ? "历史补记只保存训练数据。" : "训练当天按实际完成情况结算。";
   if(!number){
@@ -596,7 +633,7 @@ function renderPlan() {
       input.dataset.sessionControl="metric-"+unit;
       input.setAttribute("aria-label",x.name+" "+unit);
       bindTrainingInput(input,day,x.id,unit,item.values[unit]);
-      input.placeholder='未填';l.append(node('span',unit),input);attachStepper(input,unit);fields.append(l);
+      l.append(node('span',unit==='kg'&&(bodyweightIds.has(x.id)||x.bodyweight)?'自重 · 加重 kg 选填':unit),input);attachStepper(input,unit);fields.append(l);
     }
     if(!item.sets?.length) row.append(fields);
     if(metricFields(x).includes("次／组")) {
@@ -870,17 +907,17 @@ function renderHistory() {
     list.append(entry);
   }
 }
-const pageTitles={home:"今日训练",plan:"训练计划",calendar:"签到月历",history:"运动记录",result:"训练结算",
+const pageTitles={home:"今日训练",plan:"日期计划",calendar:"签到月历",history:"运动记录",result:"训练结算",
   shop:"积分商城",draw:"补给抽取",traveler:"日光旅人",daily:"每日任务",companion:"伙伴",forge:"旅人强化",adventure:"旅人副本"};
 function render(){
   if(recoveryOnly)return;
-  document.title="炼途 DayForge 2.0 RC03.6 · "+(pageTitles[view]??pageTitles.home);
+  document.title="炼途 DayForge 2.0 RC03.8a · "+(pageTitles[view]??pageTitles.home);
   for(const id of ["home","plan","history","result","shop","daily","traveler","companion","calendar","forge","adventure"])el(id).hidden=id!==view;
   el("draw-page").hidden=view!=="draw";
   document.body.dataset.cover=state.notebook?.theme||'B';
   const wallet=el("bookWallet");wallet.textContent='';wallet.append(node('b',String(state.balance)),document.createTextNode('积分'));
   const navParent={draw:"shop",calendar:"home",daily:"home",forge:"traveler",adventure:"traveler",companion:"traveler"};
-  document.querySelectorAll("nav button").forEach(b=>{if(b.dataset.book===({plan:"plan",history:"history",result:"history",daily:"home",calendar:"home"}[view]||"player"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  document.querySelectorAll("nav button").forEach(b=>{if(b.dataset.book===({plan:"plan",history:"history",result:"history",daily:window.history.state?.fromCamp?"player":"home",calendar:"home"}[view]||"player"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   if(view==="home")renderHome();
   if(view==="calendar" || el("welcome-calendar").open)renderCalendar();
   if(view==="forge")renderForge();
@@ -1007,13 +1044,14 @@ el("daily-claim").onclick=()=>change(()=>{
   claims[taskDate]=true;state.balance+=10;return "每日奖励已到账";
 });
 const bodyParts=["肩部","背部","胸部","核心","手臂","腿部","全身"];
-const filterChoices={env:["全部环境","室内","户外"],part:["全部部位",...bodyParts,"有氧","自定义"]};
+const filterChoices={env:["全部环境","室内","户外","自重","哑铃","杠铃","器械"],part:["全部部位",...bodyParts,"有氧","自定义"]};
 const filterPanel=el("filter-options");
 let openFilter=null;
+function filterText(value) {return value==="全部环境"?"全部条件":value;}
 function setFilter(button,value) {
   button.value=value;
-  button.textContent=value;
-  button.setAttribute("aria-label",button.dataset.label+"，"+value);
+  button.textContent=filterText(value);
+  button.setAttribute("aria-label",button.dataset.label+"，"+filterText(value));
   button.classList.toggle("active",value!==filterChoices[button.id][0]);
 }
 function closeFilter(returnFocus=false) {
@@ -1047,7 +1085,7 @@ function toggleFilter(trigger) {
   trigger.setAttribute("aria-expanded","true");
   filterPanel.setAttribute("aria-label",trigger.dataset.label);
   filterPanel.replaceChildren(...filterChoices[trigger.id].map(value=>{
-    const option=node("button",value);
+    const option=node("button",filterText(value));
     option.type="button";
     option.setAttribute("aria-pressed",value===trigger.value);
     option.onclick=()=>{

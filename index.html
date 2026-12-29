@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="df-starting">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>炼途 DayForge · 2.0 RC03.6 独立体验</title>
+  <title>炼途 DayForge · 2.0 RC03.8a 独立体验</title>
   <!-- 独立启动提示不依赖外链样式、外链脚本或浏览器存储。 -->
 <style>
 html.df-starting body>:not(#df-start):not(dialog[open]){visibility:hidden!important;pointer-events:none!important}
@@ -94,20 +94,20 @@ html.df-starting body>:not(#df-start):not(dialog[open]){visibility:hidden!import
 })(window,document);
 </script>
   <link rel="icon" href="assets/brand/dawn.svg" type="image/svg+xml">
-  <link rel="stylesheet" media="print" href="tokens.css?df=036a">
-  <link rel="stylesheet" media="print" href="dayforge.css?df=036a">
-  <script defer src="exercises.js?df=036a"></script><script defer src="locking.js?df=036a"></script><script defer src="journey.js?df=036a"></script><script defer src="dayforge.js?df=036a"></script><script defer src="sets.js?df=036a"></script><script defer src="traveler.js?df=036a"></script><script defer src="journal.js?df=036a"></script><script defer src="adventure.js?df=036a"></script><script defer src="companion.js?df=036a"></script><script defer src="market.js?df=036a"></script>
-  <link rel="stylesheet" media="print" href="market.css?df=036a">
-  <link rel="stylesheet" media="print" href="traveler.css?df=036a">
-  <link rel="stylesheet" media="print" href="journal.css?df=036a">
-  <link rel="stylesheet" media="print" href="adventure.css?df=036a">
-  <link rel="stylesheet" media="print" href="backup.css?df=036a">
-  <link rel="stylesheet" media="print" href="home.css?df=036a">
-  <script defer src="backup.js?df=036a"></script>
-<script defer src="receipt.js?df=036a"></script>
+  <link rel="stylesheet" media="print" href="tokens.css?df=038a1">
+  <link rel="stylesheet" media="print" href="dayforge.css?df=038a1">
+  <script defer src="exercises.js?df=038a1"></script><script defer src="locking.js?df=038a1"></script><script defer src="journey.js?df=038a1"></script><script defer src="dayforge.js?df=038a1"></script><script defer src="sets.js?df=038a1"></script><script defer src="traveler.js?df=038a1"></script><script defer src="journal.js?df=038a1"></script><script defer src="adventure.js?df=038a1"></script><script defer src="companion.js?df=038a1"></script><script defer src="market.js?df=038a1"></script>
+  <link rel="stylesheet" media="print" href="market.css?df=038a1">
+  <link rel="stylesheet" media="print" href="traveler.css?df=038a1">
+  <link rel="stylesheet" media="print" href="journal.css?df=038a1">
+  <link rel="stylesheet" media="print" href="adventure.css?df=038a1">
+  <link rel="stylesheet" media="print" href="backup.css?df=038a1">
+  <link rel="stylesheet" media="print" href="home.css?df=038a1">
+  <script defer src="backup.js?df=038a1"></script>
+<script defer src="receipt.js?df=038a1"></script>
 
-<script defer src="notebook.js?df=036a"></script>
-<style>html{scroll-padding-top:48px}body.writing{overflow:hidden} body.writing> :not(#notebook,dialog){visibility:hidden}#notebook{position:fixed;inset:0;width:100%;height:100%;border:none;z-index:99999;background:#e5e9df}#toNotebook{position:sticky;top:0;z-index:10000;width:100%;background:#253e35;color:#fff9e9;min-height:42px;font-weight:bold}#notebook[hidden],#toNotebook[hidden]{display:none}</style><style>#bookBack{position:sticky;top:0;display:flex;z-index:10000;background:#253e35}#bookBack button{flex:1;border-radius:0;background:none;color:#fff9e9;min-height:44px;font-weight:bold}#bookBack button[hidden]{display:none}#bookBack #backCamp{border-right:1px solid #fff9e950}</style><link rel="stylesheet" media="print" href="rc02.css?df=036a">  <style id="settle35">#daily-link{text-wrap:balance;word-break:keep-all}@media(max-width:359px){#daily-link{font-size:14px;padding-inline:6px}}</style>
+<script defer src="notebook.js?df=038a1"></script>
+<style>html{scroll-padding-top:48px}body.writing{overflow:hidden} body.writing> :not(#notebook,dialog){visibility:hidden}#notebook{position:fixed;inset:0;width:100%;height:100%;border:none;z-index:99999;background:#e5e9df}#toNotebook{position:sticky;top:0;z-index:10000;width:100%;background:#253e35;color:#fff9e9;min-height:42px;font-weight:bold}#notebook[hidden],#toNotebook[hidden]{display:none}</style><style>#bookBack{position:sticky;top:0;display:flex;z-index:10000;background:#253e35}#bookBack button{flex:1;border-radius:0;background:none;color:#fff9e9;min-height:44px;font-weight:bold}#bookBack button[hidden]{display:none}#bookBack #backCamp{border-right:1px solid #fff9e950}</style><link rel="stylesheet" media="print" href="rc02.css?df=038a1">  <style id="settle35">#daily-link{text-wrap:balance;word-break:keep-all}@media(max-width:359px){#daily-link{font-size:14px;padding-inline:6px}}</style>
 </head>
 <body><div id="df-start" role="status" aria-live="polite">
  <div>
@@ -215,9 +215,9 @@ html.df-starting body>:not(#df-start):not(dialog[open]){visibility:hidden!import
         </article></div>
     </section>
     <section id="plan" hidden>
-      <div class="heading"><div><small id="plan-date"></small><h1>训练计划</h1><span id="hero-status"></span></div></div>
-      <p id="log-mode" hidden></p><div class="weekbar"><label>训练日期 <input type="date" id="date"></label><div id="week" role="group" aria-label="切换本周训练日"></div></div>
-      <div class="mobile-switch" role="group" aria-label="切换训练面板"><button data-panel="library" aria-pressed="true">选动作</button><button data-panel="session" aria-pressed="false">本次训练 <span id="selected-count">0</span></button></div>
+      <div class="heading"><div><h1>日期计划</h1><small id="plan-date" class="sr38"></small><span id="hero-status"></span></div></div>
+      <p id="log-mode" hidden></p><div class="weekbar"><label><span class="sr38">训练日期</span><input type="date" id="date" ></label><div id="legend38" aria-hidden="true"><span>● 训练</span><span>○ 暂存</span><span>✓ 签到</span></div><div id="week" role="group" aria-label="切换本周训练日"></div></div>
+      <div class="mobile-switch" role="group" aria-label="切换训练面板"><button data-panel="library" aria-pressed="true">选动作</button><button data-panel="session" aria-pressed="false">当日已选 <span id="selected-count">0</span></button></div>
       <div class="layout journal-grid" data-panel="library">
         <section class="sheet library">
           <section class="selection-summary" aria-labelledby="selection-heading">
@@ -236,13 +236,13 @@ html.df-starting body>:not(#df-start):not(dialog[open]){visibility:hidden!import
               <input type="search" id="search" placeholder="搜索动作" aria-label="搜索动作名称">
               <button id="clear-search" type="button" aria-label="清除搜索" hidden><span aria-hidden="true">×</span></button>
             </div>
-            <button type="button" id="env" class="filter-toggle" value="全部环境" data-label="训练环境" aria-label="训练环境，全部环境" aria-controls="filter-options" aria-expanded="false">全部环境</button>
+            <button type="button" id="env" class="filter-toggle" value="全部环境" data-label="训练条件" aria-label="训练条件，全部条件" aria-controls="filter-options" aria-expanded="false">全部条件</button>
             <button type="button" id="part" class="filter-toggle" value="全部部位" data-label="部位或类型" aria-label="部位或类型，全部部位" aria-controls="filter-options" aria-expanded="false">全部部位</button>
             <div id="filter-options" role="group" hidden></div>
           </div>
           <div id="cards"></div>
         </section>
-        <aside class="sheet session"><div class="session-head"><h2 id="session-heading" tabindex="-1">本次训练</h2><p id="session-hint" hidden>记下第一组会自动勾选。只填汇总时，练完请勾选。</p><p id="quota"></p><div id="slots" aria-hidden="true"></div><small id="base-quota"></small></div><div id="list"></div><label id="duration-label">本次总时长（选填） <input id="elapsed" type="number" min="1" step="1" placeholder="分钟" aria-label="本次总时长（分钟）"></label><p id="partial-note" hidden>已取消勾选的逐组记录只保存进度。</p><button id="save" class="primary">结束并保存训练</button></aside>
+        <aside class="sheet session"><div class="session-head"><h2 id="session-heading" tabindex="-1">本次训练</h2><p id="session-hint" hidden>逐组自动勾选，汇总需手动勾选。</p><p id="quota"></p><details id="rules38"><summary>计分规则</summary><small id="extra38"></small><div id="slots" aria-hidden="true"></div><small id="base-quota"></small></details></div><div id="list"></div><label id="duration-label">本次总时长（分钟，选填） <input id="elapsed" type="number" min="1" step="1" aria-label="本次总时长（分钟）"></label><p id="partial-note" hidden>已取消勾选的逐组记录只保存进度。</p><button id="save" class="primary">结束并保存训练</button></aside>
       </div>
     </section>
     <section id="result" hidden aria-labelledby="result-heading">
@@ -278,13 +278,15 @@ html.df-starting body>:not(#df-start):not(dialog[open]){visibility:hidden!import
           <div id="traveler-profile" hidden>
             <div class="traveler-meta"><span id="traveler-days"></span><button id="edit-look">编辑旅人</button></div>
             <p id="traveler-damage"></p>
-            <h2>我的装备</h2><div id="traveler-gear"></div>
+            <h2>装备与试穿</h2><div id="traveler-gear"></div>
             <p id="fitting-status" role="status"></p>
-            <button data-view="forge" class="nav-next upgrade-entry">用材料强化</button>
-            <button data-view="adventure" class="nav-next upgrade-entry">查看旅人副本</button>
-            <a class="nav-next store-link" href="#shop">前往积分商城</a>
+            <button type="button" data-view="forge" class="upgrade-entry" id="forge-entry38">旅人强化</button>
+            <nav class="links38" aria-label="旅人相关页面">
+              <a class="store-link" href="#shop">积分商城</a>
+              <button type="button" data-view="adventure">旅人副本</button>
+              <button type="button" data-view="companion" class="companion-entry">训练伙伴</button>
+            </nav>
           </div>
-          <button type="button" data-view="companion" class="nav-next upgrade-entry companion-entry">查看训练伙伴</button>
           <button type="button" class="backup-open">存档备份与恢复</button>
         </div>
       </div>
@@ -366,8 +368,8 @@ html.df-starting body>:not(#df-start):not(dialog[open]){visibility:hidden!import
       </div>
     </section>
     <section id="daily" class="journal-page" hidden><button data-view="home" class="nav-prev text-link">今日</button><h1>每日任务</h1>
-      <div class="activity-layout"><article class="activity-board"><p id="activity-date"></p><h2>今日活跃度</h2><p class="activity-total"><strong id="activity-value"></strong> / 500</p><p>任意 4 项可领满阶段奖励</p>
-        <progress id="activity-meter" max="500" aria-label="日活跃度"></progress><div id="activity-milestones"></div><button class="primary" id="stage-claim"></button>
+      <div class="activity-layout"><article class="activity-board"><p id="activity-date"></p><h2>今日活跃度</h2><p class="activity-total"><strong id="activity-value"></strong> / 500</p><p id="stage-caption">每项 +125，任意 4 项满档</p>
+        <div class="track37"><progress id="activity-meter" max="500" aria-label="日活跃度"></progress><div id="activity-milestones"></div></div><p class="stageTotal37" id="stage-total"></p><button class="primary" id="stage-claim"></button>
       </article><div class="daily-side">
         <article class="sheet" id="first-training-reward" aria-labelledby="daily-heading"><h2 id="daily-heading" tabindex="-1">首次训练奖励</h2><p id="daily-info"></p><div class="actions"><button class="primary" id="daily-claim">领取每日奖励</button><button data-view="shop" id="daily-shop">去积分商城</button><button data-view="history">查看运动记录</button></div></article>
         <article class="sheet"><h2>日常行动</h2><ul id="activity-list"></ul><button id="daily-training" hidden></button></article>
@@ -404,7 +406,7 @@ html.df-starting body>:not(#df-start):not(dialog[open]){visibility:hidden!import
           <div id="stock-list"></div>
         </article>
         <aside class="market-side">
-          <article class="supply-promo"><img loading="lazy" src="assets/pixels/chest.png" alt=""><h2>日光补给箱</h2><p>15 积分一次，可能开出成组材料。</p><a href="#draw" class="nav-next market-link">查看奖池与抽取</a></article>
+          <article class="supply-promo"><img loading="lazy" src="assets/pixels/chest.png" alt=""><h2>日光补给箱</h2><p>每次 15 积分</p><a href="#draw" class="nav-next market-link">查看奖池</a></article>
           <article class="sheet bag"><h2>我的背包</h2><div id="bag-list"></div>
             <button type="button" data-view="companion" id="bag-companion" class="nav-next text-link" hidden>查看训练伙伴</button>
             <a class="nav-next store-link" href="#traveler">查看旅人装备</a>
@@ -418,11 +420,11 @@ html.df-starting body>:not(#df-start):not(dialog[open]){visibility:hidden!import
       <div class="market-head"><div><small>日光旅人补给站</small><h1>补给抽取</h1></div><div class="purse"><span>积分余额</span><strong id="draw-balance"></strong></div></div>
       <div class="draw-layout">
         <article class="draw-stage">
-          <img loading="lazy" id="draw-art" src="assets/pixels/chest.png" alt=""><div class="draw-copy" aria-live="polite"><h2 id="draw-title">日光补给箱</h2><p id="draw-meta">每次抽取一份材料，直接存入背包。</p></div>
+          <img loading="lazy" id="draw-art" src="assets/pixels/chest.png" alt=""><div class="draw-copy" aria-live="polite"><h2 id="draw-title">日光补给箱</h2><p id="draw-meta">随机一份材料，自动入包。</p></div>
           <button class="primary" id="draw">15 积分抽一次</button><span id="draw-shortfall"></span>
           <button type="button" data-view="companion" id="draw-companion" class="nav-next" hidden>查看训练伙伴</button>
         </article>
-        <div class="draw-info"><article class="sheet"><h2>本期奖池</h2><p>每次独立抽取，概率如下。</p><div id="prize-list"></div></article>
+        <div class="draw-info"><article class="sheet"><h2>本期奖池</h2><p>每次独立抽取</p><div id="prize-list"></div></article>
           <article class="sheet"><h2>最近抽取</h2><div id="draw-log"></div></article></div>
       </div>
     </section>
@@ -433,7 +435,7 @@ html.df-starting body>:not(#df-start):not(dialog[open]){visibility:hidden!import
       <button id="backup-close" aria-label="关闭存档窗口">×</button>
     </div>
     <div id="backup-start">
-      <h3>备份当前存档 · 此浏览器 2.0 RC03.6</h3>
+      <h3>备份当前存档 · 此浏览器 2.0 RC03.8a</h3>
       <p id="backup-summary"></p>
       <div class="backup-buttons">
         <button id="backup-download" class="primary">下载文件</button>
@@ -494,7 +496,7 @@ html.df-starting body>:not(#df-start):not(dialog[open]){visibility:hidden!import
     <form id="set-form">
       <fieldset><legend id="set-next">第 1 组</legend><div class="set-fields">
         <label>次数<input id="set-reps" type="number" min="1" step="1" required inputmode="numeric"></label>
-        <label>重量（kg，选填）<input id="set-weight" type="number" min="0" step="any" inputmode="decimal" placeholder="自重可留空"></label>
+        <label>重量（kg，选填）<input id="set-weight" type="number" min="0" step="any" inputmode="decimal" ></label>
       </div></fieldset>
       <p id="set-note" role="status"></p>
       <div class="set-buttons"><button type="button" id="set-back">返回训练</button><button class="primary" id="set-submit">记下这组</button></div>
@@ -534,5 +536,5 @@ html.df-starting body>:not(#df-start):not(dialog[open]){visibility:hidden!import
   </dialog>
   <dialog id="order" aria-labelledby="order-title"><img loading="lazy" id="order-art" alt=""><h2 id="order-title"></h2><p id="order-cost"></p><div class="actions"><button id="cancel">取消</button><button class="primary" id="confirm"></button></div></dialog>
   <div id="toast" role="status"></div>
-<script async src="item-art.js?df=036b"></script></body>
+<script async src="item-art.js?df=038a1"></script></body>
 </html>

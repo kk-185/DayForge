@@ -2,7 +2,7 @@
 
 // 原版子页也可独立刷新。偏好由外层持有，系统减少动效始终优先。
 const siteMotion=(()=>{
-  const storageKey=(document.baseURI.indexOf("file:")===0?"dayforge.local.rc036.":"")+"liantu.lab.growth01.motion";
+  const storageKey=(document.baseURI.indexOf("file:")===0?"dayforge.local.rc038a.":"")+"liantu.lab.growth01.motion";
   const media=matchMedia("(prefers-reduced-motion: reduce)");
   let optedIn=true;
   try{optedIn=localStorage.getItem(storageKey)!=="off"}catch{}
@@ -42,6 +42,7 @@ const siteMotion=(()=>{
 function journeyState(data){
   const t=data.traveler;
   return {
+    claimed:JSON.stringify([data.activityClaims||{},data.dailyClaims||{},Object.values(data.adventure?.runs||{}).map(r=>!!r?.claimed)]),
     fed:data.companion?.fed??0,
     fought:!!data.adventure?.attacks?.[currentDay()],
     levels:JSON.stringify(t?.levels||{}),
@@ -50,8 +51,20 @@ function journeyState(data){
 }
 
 // 只在对应操作已落盘后反馈。结算、签到和兑换沿用原有文字提示。
+// 过渡只影响呈现。保持图像原尺寸、控制项可操作，写入成功后才显示奖励反馈。
+function arrival37(element,back){
+  if(!siteMotion.enabled||!element||!element.animate)return;
+  element.getAnimations?.().filter(a=>a.id==='journey-arrive').forEach(a=>a.cancel());
+  element.animate([{opacity:.62,transform:'translateY('+(back?-5:6)+'px)'},{opacity:1,transform:'translateY(0)'}],
+    {duration:185,easing:'cubic-bezier(.2,.7,.25,1)',id:'journey-arrive'});
+}
 function journeyEffect(old,now){
   if(!siteMotion.enabled)return;
+  if(old.claimed!==now.claimed&&['daily','adventure'].includes(view)){
+    const reward=view==='daily'?document.querySelector('#daily .activity-board') : document.querySelector('#encounter-prize');
+    reward?.animate([{boxShadow:'inset 0 0 0 2px #ffda87'},{boxShadow:'inset 0 0 0 2px transparent'}],{duration:420,easing:'ease-out',id:'journey-earned'});
+    return;
+  }
   let selector,kind;
   if(view==="adventure"&&!old.fought&&now.fought){selector="#encounter-image";kind="hit"}
   else if(view==="companion"&&now.fed>old.fed){selector=".companion-portrait img";kind="heart"}

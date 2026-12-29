@@ -348,3 +348,384 @@ body #traveler.tailor33 form.choosing33 .traveler-buttons{margin-top:2px}
 }
 body[data-cover] main #bookBack,body[data-cover] main #bookBack>*{border-radius:0}
 body[data-cover]>main{background:linear-gradient(var(--rail) 0 var(--bar-size),var(--leaf) var(--bar-size)) padding-box,var(--binding) border-box}
+
+/* RC03.7 · 日期计划与手记按不同来源计数，表单和标题沿用封面语义。 */
+body[data-cover]{--text37:"Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;--title37:clamp(22px,2vw,26px)}
+body[data-cover=B]{--title37:clamp(23px,2vw,28px)}
+body[data-cover] main #plan .heading{min-height:0;display:block;padding:0 0 14px;background:none;border:0}
+body[data-cover] main #plan .heading h1,
+body[data-cover] main :is(#history-heading,#daily>h1,#adventure>h1,#forge-heading,#traveler>h1,#companion>h1,.market-head h1){font-size:var(--title37);letter-spacing:0;line-height:1.32}
+body[data-cover] #plan-context{color:#445951;font:400 .875rem/1.55 var(--text37);margin:6px 0 0;max-width:44em}
+body[data-cover] #plan #hero-status{display:block;position:static;min-height:0;padding:0;margin:4px 0 0}
+body:is([data-cover=A],[data-cover=C]) main :is(h1,h2,h3,#history-heading,#daily-info){font-family:var(--text37);letter-spacing:0}
+body[data-cover] main #plan .card{grid-template-columns:30px minmax(0,1fr);border-radius:7px;align-items:center;padding:5px}
+body[data-cover] main #plan .card-content{padding:4px;gap:5px}
+body[data-cover] main #plan .card .selection-icon{width:24px;height:24px;align-self:center;justify-self:center;border-radius:50%;position:static}
+body[data-cover] main #plan .card[aria-pressed=true] .selection-icon:before{box-sizing:border-box;width:12px;height:7px}
+body[data-cover] main #plan .card strong{line-height:1.45;letter-spacing:0}
+body[data-cover] #plan button:focus-visible,body[data-cover] dialog :is(input,button,select):focus-visible{outline:2px solid var(--inner,#325849);outline-offset:2px}
+body[data-cover] #exercise-editor input:focus{box-shadow:none;border-color:transparent;outline:2px solid #366554;outline-offset:1px}
+body[data-cover] #plan input:not([type=checkbox]):focus{box-shadow:none;outline:2px solid var(--inner);outline-offset:1px;border-color:transparent}
+body[data-cover] #plan .metric input,body[data-cover] #set-dialog input{font-variant-numeric:tabular-nums}
+body[data-cover] #plan .card[aria-pressed=true] .selection-icon{background:var(--inner);color:#fff}
+@media(max-width:530px){body[data-cover] main #plan .card{grid-template-columns:24px minmax(0,1fr);padding:5px 3px}}
+/* 活跃轨道。进度和每个标点都相对同一条线，0 在轨道左端。 */
+body[data-cover] .track37{margin:25px 31px 10px 3px;position:relative;isolation:isolate;font-variant-numeric:tabular-nums}
+body[data-cover] #activity-meter{appearance:none;display:block;height:6px;width:100%;margin:0;background:#82918b;border-radius:3px}
+body[data-cover] #activity-meter::-webkit-progress-bar{background:#82918b}
+body[data-cover] #activity-meter::-webkit-progress-value{background:#ffda82}
+body[data-cover] #activity-meter::-moz-progress-bar{background:#ffda82}
+body[data-cover] #activity-milestones{display:block;position:relative;height:5.2rem}
+body[data-cover] main #activity-milestones .milestone{position:absolute;left:var(--at);top:-3px;transform:translateX(-50%);display:grid;grid-template-rows:1.45rem 1.22rem 1.25rem;gap:2px;align-items:center;justify-content:center;justify-items:center;width:20%;padding-top:12px;opacity:1}
+body[data-cover] #activity-milestones .milestone span{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);box-sizing:border-box;background:#24434a;color:#fff8e7;border:2px solid #aec3bd;width:16px;height:16px;line-height:1;font-size:13px;margin:0}
+body[data-cover] #activity-milestones .milestone b{grid-row:1;color:#fffbee;line-height:1.3;font-size:1rem}
+body[data-cover] #activity-milestones .milestone small{white-space:nowrap;line-height:1.45;font-size:.8125rem;color:#e0ece5}
+body[data-cover] #activity-milestones .milestone[data-status=可领取] span{background:#ffda82;color:#2e331d;border-color:#ffda82;width:20px;height:20px;font-size:15px}
+body[data-cover] #activity-milestones .milestone[data-status=已领] span{background:#204743;color:#fff8dd;border-color:#ffda82;width:20px;height:20px;font-weight:700}
+body[data-cover] #activity-milestones .milestone[data-status=可领取] small:last-child{color:#ffda82;font-weight:700}
+body[data-cover] main #daily .stageTotal37{font-size:14px;line-height:1.5;margin:12px 0 0;padding-top:11px;border-top:1px solid #fff3;color:#efe9d6}
+body[data-cover] #stage-claim{margin-top:12px}
+body[data-cover] #activity-list li{align-items:baseline}
+body[data-cover] #activity-list li small{flex-shrink:0}
+@media(max-width:375px){
+ body[data-cover] main .activity-board{padding-inline:10px}
+ body[data-cover] .track37{margin-inline:0 26px}
+ body[data-cover] #activity-milestones .milestone small{font-size:.75rem}
+}
+@media (min-width:768px) and (max-width:930px){body[data-cover] main .activity-board{padding-inline:12px}}
+/* 远行统一为深青底，保留白色纸面的商品插画和原像素资源。 */
+body[data-cover=C]>main{--leaf:#14343d;--grid:transparent;--inner:#ffdb8b;--deep37:#102b33;--slate37:#21434b;--line37:#507077;--light37:#fff7e4;--muted37:#c4dbdb;color:var(--light37)}
+body[data-cover=C] main>section[id]:not([hidden]){background:var(--leaf);color:var(--light37)}
+body[data-cover=C] main section[id]>h1,body[data-cover=C] main #plan .heading h1,body[data-cover=C] main #history-heading{color:var(--light37)}
+body[data-cover=C] main #plan :is(.heading small,#hero-status,#plan-context){color:var(--muted37)}
+body[data-cover=C] main .sheet{background:#f2f4ed;color:#19353b;--inner:#174454;border-color:#365a62}
+body[data-cover=C] main #plan .sheet,body[data-cover=C] main #daily .sheet,body[data-cover=C] main #history .history-summary{background:var(--deep37);color:var(--light37);border-color:#3a5961;--ink:#fff7e4;--green:#ffdb8b;--muted:#c4dbdb;--line:#507077;--inner:#ffdb8b;--amber:#ffdc98}
+body[data-cover=C] main #daily .activity-board{background:#1e414b;border-color:#4d6970}
+body[data-cover=C] main #daily #daily-info{background:#203e46;color:#fbf7e6;font:500 16px/1.6 var(--text37)}
+body[data-cover=C] main #daily #activity-list li{color:#eef7ef;border-color:var(--line37)}
+body[data-cover=C] main #daily #activity-list .taskBand{background:#284952;color:#ffdf99}
+body[data-cover=C] main #daily #activity-list li small{color:#cee0e0}
+body[data-cover=C] main :is(#plan,#daily,#history .history-summary) button:not(.primary){color:var(--light37);background:#24464d;border-color:#527178}
+body[data-cover=C] main :is(#plan,#daily) button:is(.primary,[aria-pressed=true],.active):not(:disabled){background:#ffdb8b;border-color:#ffdb8b;color:#132f35}
+body[data-cover=C] main #plan :is(.card .points,.card .subtitle,#quota,#session-hint,.section-head small,small,.card-meta,.weekday span,.item-head label,.metric label,.metric span){color:#c4dbdb}
+body[data-cover=C] main #plan :is(.card .points,#hero-status,#quota strong){color:#ffdc98}
+body[data-cover=C] main #plan .card[aria-pressed=true]{background:#2e5253;box-shadow:inset 0 0 0 1px #ffdb8b}
+body[data-cover=C] main #plan .card[aria-pressed=true] strong{color:#fff9e8}
+body[data-cover=C] main #plan .card[aria-pressed=true] .selection-icon{background:#ffdb8b;color:#132f35}
+body[data-cover=C] main #plan .card:focus-visible,body[data-cover=C] main #plan button:focus-visible{outline-color:#ffdb8b}
+body[data-cover=C] main #plan button[aria-pressed=true]:not(.card) :is(span,b){color:inherit}
+body[data-cover=C] main #plan :is(.week-panel,.week-strip,.filters,.item,.session-head,.selection-summary,#filter-options,.picked-actions,.exercise-search){background:var(--deep37);color:var(--light37);border-color:var(--line37)}
+body[data-cover=C] main #plan :is(input,select):not([type=checkbox]),body[data-cover=C] main #history .history-summary select{color-scheme:dark;background:#1f4049;color:#fff9e8;border-color:#7da1a7}
+body[data-cover=C] main #plan :is(.weekday,.metric button){color:var(--light37)}
+body[data-cover=C] main #plan input::placeholder{color:#b5cdd0}
+body[data-cover=C] main #plan button.card:not([aria-pressed=true]):hover{background:#30555d;border-color:#90b6b9}
+body[data-cover=C] main #history .history-summary :is(span,label,strong,#count){color:#fff7e4}
+body[data-cover=C] main :is(.market-head,.supply-promo){background:#23464d;color:#fff7e4}
+body[data-cover=C] main .supply-promo :is(p,h2){color:#fff7e4}
+body[data-cover=C] main .supply-promo a{background:#ffdb8b;color:#15333b}
+body[data-cover=C] #exercise-editor{--green:#1e4d56;background:#eff5ef;color:#16343c}
+body[data-cover=C] #exercise-editor #editor-title{background:#183a44;color:#ffdd99}
+body[data-cover=C] main #plan .metric input{color:#fff7e4}
+body[data-cover=C] main #plan .weekbar{background:#102b33;color:#e8f3ed;border:1px solid #4d6870}
+body[data-cover=C] main #plan .weekbar label{color:#e2f2ed}
+body[data-cover=C] main #plan .weekbar .weekday[aria-pressed=true] :is(span,b){color:#142d34}
+body[data-cover=C] main #plan button.card[aria-pressed=false] .selection-icon{background:#1b353e;color:#ffda87}
+body[data-cover] main #plan .card .selection-icon{margin-inline:2px}
+body[data-cover=C] main #plan .card:not(.primary)[aria-pressed=true]{background:#2b535b;color:#fff9e8;border-color:#f8d582;box-shadow:none}
+body[data-cover=C] main #plan .card:not(.primary)[aria-pressed=true] .points{color:#ffdc98}
+body[data-cover=C] main section[id]:is(#plan,#daily,#forge,#companion,#adventure,#traveler)>h1{font-size:var(--title37);color:#fff7e4}
+body[data-cover] main #plan .card .card-content{padding:4px 4px 4px 7px}
+body[data-cover] main #plan .card:not([aria-pressed=true]) .selection-icon{color:#384f41}
+body[data-cover=C] main #plan button.card:not([aria-pressed=true]) .selection-icon{color:#ffdb87}
+body[data-cover] main .track37 .milestone small{font-variant-numeric:tabular-nums}
+body[data-cover=C] main :is(.market-page,#forge,#companion,#traveler,#adventure) h1{color:var(--light37)}
+body[data-cover=C] #plan .metric span:not(.selection-icon){color:inherit}
+
+#plan .fold37{display:none}
+#plan #library-heading{scroll-margin-top:90px}
+body[data-cover=C] main #plan .session .item{background:#102b33;color:#fff8e6}
+body[data-cover=C] main #plan .session .item-head label{color:#fff8e6}
+body[data-cover=C] main #plan .session .metric .meterKey{color:#ffda87}
+body[data-cover] #plan .session .metric label{grid-template-rows:minmax(24px,auto) 44px}
+@media(max-width:750px){
+ #plan .layout[data-panel=library]:has(.newRow37){display:flex;flex-direction:column;align-items:stretch}
+ #plan .layout[data-panel=library] .session:has(.newRow37){display:block;order:-1}
+ #plan .layout[data-panel=library] .session:has(.newRow37)>:not(#list),
+ #plan .layout[data-panel=library] #list:has(.newRow37) .item:not(.newRow37){display:none}
+ #plan .layout[data-panel=library] .newRow37 .fold37{display:block;width:100%;margin-top:10px}
+}
+
+@media(max-height:650px) and (max-width:430px){
+ body[data-cover] main #daily article.activity-board{padding-block:12px}
+ body[data-cover] main #daily article.activity-board :is(#activity-date,h2,.activity-total,#stage-caption){margin:0;line-height:1.35}
+ body[data-cover] main #daily article.activity-board h2{margin-top:6px;font-size:18px}
+ body[data-cover] main #daily .activity-total strong{font-size:34px;line-height:1.15}
+ body[data-cover] main #daily .stageTotal37{margin-top:2px;padding-top:6px}
+ body[data-cover] main #daily .track37{margin-block:18px 6px}
+ body[data-cover] main #daily #stage-claim{margin-top:6px}
+}
+@media (min-width:751px){
+ body[data-cover] main #plan .sheet.session{scroll-margin-top:104px}
+}
+
+body[data-cover=C] main #plan #week .weekday[aria-pressed=true] :is(span,b){color:#142d34}
+body[data-cover=C] main #plan #week .weekday.logged[aria-pressed=true]::after{background:#18444a}
+body[data-cover] main #plan .item-head button{flex:none;white-space:nowrap;min-width:48px;padding-inline:8px}
+body[data-cover] main #plan .item-head label{min-width:0;overflow-wrap:anywhere}
+body[data-cover] main #plan .card-copy :is(.subtitle,strong){overflow-wrap:anywhere;white-space:normal}
+body[data-cover] main #plan .card-meta .points{white-space:normal}
+body[data-cover] main #plan .metric:has(>label:nth-child(3)) label:nth-child(3){grid-column:1/-1}
+body[data-cover] main #plan .metric:has(>label:nth-child(3)){grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-cover] main #plan .metric label{min-width:0}
+@media(max-width:389px){
+ body[data-cover] main #plan #cards{grid-template-columns:1fr}
+ body[data-cover] main #plan .card-content{grid-template-columns:auto minmax(0,1fr)}
+ body[data-cover] main #plan .card .exercise-art{width:36px;height:36px}
+}
+
+/* 宽度按实际轨道与字号判断。横向不足以放下五个节点时，共用同一比例纵轴。 */
+@supports (container-type:inline-size){
+ body[data-cover] .activity-board .track37{container:progress37 / inline-size}
+ @container progress37 (max-width:18rem) {
+  body[data-cover] main #activity-milestones .milestone small{font-size:.75rem}
+ }
+ @container progress37 (width < 14.95rem) {
+  body[data-cover] main .track37 #activity-meter{
+   position:absolute;width:17.5rem;max-width:none;height:6px;top:0;left:12px;
+   transform-origin:0 0;transform:rotate(90deg)
+  }
+  body[data-cover] main .track37 #activity-milestones{height:17.5rem;margin-bottom:2.2rem}
+  body[data-cover] main #activity-milestones .milestone{
+    box-sizing:border-box;left:9px;top:var(--at);width:calc(100% - 9px);transform:translateY(-50%);
+    grid-template-rows:1.34rem 1.18rem;grid-template-columns:minmax(0,1fr) auto;
+    padding:0 0 0 19px;gap:0 .2rem;justify-items:start;text-align:left
+  }
+  body[data-cover] main .track37 #activity-milestones .milestone span{left:0;top:50%}
+  body[data-cover] main .track37 .milestone b{grid-column:1;grid-row:1}
+  body[data-cover] main .track37 .milestone small:nth-child(3){grid-column:1;grid-row:2}
+  body[data-cover] main .track37 .milestone small:last-child{grid-column:2;grid-row:1/3;justify-self:end}
+ }
+}
+
+/* 数值只在同一条选中线上出现。原输入框仍可直接编辑。 */
+body dialog.stepPaper{width:min(420px,calc(100vw - 20px));max-width:none;padding:16px;max-height:95dvh}
+body dialog.stepPaper .stepvalues{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:5px;align-items:center;margin:4px 0 10px}
+body dialog.stepPaper .stepvalues output{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+body dialog.stepPaper .wheelLine{--notch:48px;margin:0;font-variant-numeric:tabular-nums}
+body dialog.stepPaper .stepvalues button{height:44px;width:44px;padding:0}
+body dialog.stepPaper .rollBox{display:block;min-width:0;margin:0;padding:0}
+body dialog.stepPaper .wheelLine .roll34:first-child:not(:only-child){flex:1.8}
+body dialog.stepPaper .stepsizes{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}
+body dialog.stepPaper .stepsizes button{padding-inline:2px;flex:1 1 44px;min-width:44px;max-width:90px}
+body dialog.stepPaper .stepsizes [aria-pressed=true]{border:1px solid currentColor}
+body dialog.stepPaper button[data-accept]{min-height:46px}
+@media(max-width:380px){
+ body dialog.stepPaper{padding-inline:10px}
+ body dialog.stepPaper .roll34 b:nth-child(3){font-size:26px}
+ body dialog.stepPaper .wheelLine>i{font-size:20px}
+}
+@media(max-width:349px){body dialog.stepPaper .stepsizes{gap:2px}}
+@media(max-height:460px){body dialog.stepPaper .wheelLine{--notch:40px}body dialog.stepPaper{padding-block:7px}}
+
+/* 38 • 一周共用一条基线。选择、当日与三种记录各自独立。 */
+body[data-cover] main #plan .sr38{position:absolute;clip:rect(0 0 0 0);clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;padding:0;margin:-1px}
+body[data-cover] main #plan .heading>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+body[data-cover] main #plan .heading h1{margin:0}
+body[data-cover] main #plan #hero-status:empty{display:none}
+body[data-cover] main #plan{--ink38:#273f35;--mid38:#486055;--on38:#fffdf4;--fill38:#254f40;--rim38:#c6cfc4;--wash38:#ecf0e8;--page38:#fffef8}
+body[data-cover=A] main #plan{--ink38:#302d28;--mid38:#665b55;--on38:#fff;--fill38:#a23a18;--rim38:#e3c7b8;--wash38:#ffede2;--page38:#fffdf9}
+body[data-cover=C] main #plan{--ink38:#fff8e7;--mid38:#c4dbdb;--on38:#142d34;--fill38:#ffdb8b;--rim38:#4e7077;--wash38:#234951;--page38:#102b33}
+body[data-cover] main #plan .weekbar{display:grid;grid-template-columns:minmax(160px,18%) minmax(0,1fr);grid-template-areas:"date days" "hint days";align-items:center;row-gap:3px;column-gap:18px;margin:0 0 18px;padding:10px 16px;background:var(--page38);border:1px solid var(--rim38);border-radius:9px;color:var(--ink38);font-family:var(--text37)}
+body[data-cover] main #plan .weekbar label{grid-area:date;display:block;margin:0;min-width:0;width:auto;padding:0}
+body[data-cover] main #plan .weekbar #date[type=date]{appearance:auto;display:block;width:100%;box-sizing:border-box;min-width:0;max-width:100%;height:44px;min-height:44px;margin:0;padding:0 10px;font:600 .975rem/1.3 var(--text37);font-variant-numeric:tabular-nums;color:var(--ink38);background:var(--wash38);border:1px solid transparent;border-radius:6px}
+#date::-webkit-calendar-picker-indicator{cursor:pointer;padding:5px;margin:0}
+#date::-webkit-date-and-time-value{min-height:1.3em;text-align:left}
+body[data-cover] main #plan #legend38{grid-area:hint;display:flex;justify-content:space-evenly;align-items:center;gap:3px;white-space:nowrap;font:500 .78rem/1.5 var(--text37);color:var(--mid38)}
+body[data-cover] main #plan #week{grid-area:days;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:100%;gap:4px;border-left:1px solid var(--rim38);min-width:0;padding:0 0 0 18px;margin:0;box-sizing:border-box}
+body[data-cover] main #plan #week button.weekday{position:relative;display:grid;grid-template-rows:1.2em 1.55em .78em;row-gap:2px;place-items:center;align-content:center;justify-content:stretch;box-sizing:border-box;width:100%;min-width:0;min-height:62px;padding:5px 0 4px;color:var(--ink38);background:transparent;border:0;box-shadow:none;border-radius:7px;font:500 1rem/1 var(--text37);font-variant-numeric:tabular-nums;transform:none}
+body[data-cover] main #plan #week button.weekday :is(span,b){position:static;display:block;line-height:1.12;width:auto;margin:0;padding:0;color:inherit;font-family:inherit;letter-spacing:0}
+body[data-cover] main #plan #week button.weekday span{font-size:.825rem;font-weight:500;color:var(--mid38)}
+body[data-cover] main #plan #week button.weekday b{font-size:1.165rem;font-weight:650}
+body[data-cover] main #plan #week button.weekday.logged::after{content:none}
+body[data-cover] main #plan #week button.weekday[aria-current=date]:not([aria-pressed=true]) b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+body[data-cover] main #plan #week button.weekday:hover{background:var(--wash38)}
+body[data-cover] main #plan #week button.weekday[aria-pressed=true]{background:var(--fill38);color:var(--on38)}
+body[data-cover] main #plan #week button.weekday[aria-pressed=true] :is(span,b){color:var(--on38)}
+body[data-cover] main #plan #week button.weekday:focus-visible{outline:2px solid var(--fill38);outline-offset:2px}
+.marks38{display:flex;align-items:center;justify-content:center;gap:3px;min-height:10px}
+.marks38 i{display:block;box-sizing:border-box;height:6px;width:6px;border-radius:50%;color:inherit}
+.marks38 .dot38{background:currentColor}
+.marks38 .ring38{border:1.35px solid currentColor}
+.marks38 .tick38{border:solid currentColor;border-width:0 1.6px 1.6px 0;width:4.5px;height:8px;transform:translate(0,-1px) rotate(45deg);border-radius:0}
+body[data-cover] main #plan .session-head{display:flex;flex-direction:column;gap:6px;padding:18px 20px 12px}
+body[data-cover] main #plan .session-head :is(h2,#session-hint,#quota,#quota strong,#extra38,#base-quota){margin:0;line-height:1.45}
+body[data-cover] main #plan .session-head :is(#session-hint,#rules38 small,#rules38 summary){font:400 .875rem/1.5 var(--text37)}
+body[data-cover] main #plan #rules38 small{display:block}
+body[data-cover] main #plan #rules38 summary{cursor:pointer;min-height:35px;width:max-content;padding:7px 4px 7px 0;font-weight:600}
+body[data-cover] main #plan #rules38 #slots{margin:7px 0}
+body[data-cover] main #plan .session-empty{margin:0;padding:8px 0;text-align:left}
+body[data-cover] main #plan .session #list:has(.session-empty){padding-top:0;padding-bottom:10px}
+@media(max-width:720px){
+ body[data-cover] main #plan .weekbar{grid-template-columns:minmax(143px,1fr) auto;grid-template-areas:"date hint" "days days";gap:8px 6px;padding:8px;margin-bottom:12px}
+ body[data-cover] main #plan .weekbar #date[type=date]{padding:0 7px;font-size:.96rem;max-width:185px}
+ body[data-cover] main #plan #legend38{justify-content:flex-end;flex-wrap:wrap;gap:1px 6px;white-space:normal}
+ #legend38 span{white-space:nowrap}
+ body[data-cover] main #plan #week{padding:0;gap:2px;border:0}
+ body[data-cover] main #plan #week button.weekday{padding:4px 0 3px;min-height:58px;row-gap:1px;font-size:.93rem}
+ body[data-cover] main #plan .session-head{padding:13px 14px 9px}
+}
+@media(max-width:370px){
+ body[data-cover] main #plan .weekbar{grid-template-columns:minmax(0,1fr);grid-template-areas:"date" "days" "hint";gap:4px}
+ body[data-cover] main #plan .weekbar #date[type=date]{max-width:100%;padding:0 12px}
+ body[data-cover] main #plan #legend38{justify-content:center;gap:2px 13px}
+}
+/* 灯光落在浅色补给台上。背景与前景成对定义，不依赖外层主题。 */
+body[data-cover] main #draw-page .draw-stage{background:linear-gradient(155deg,#fffaf0,#eee3c5);color:#213932}
+body[data-cover] main #draw-page .draw-stage #draw-title{color:#1d392f}
+body[data-cover] main #draw-page .draw-stage :is(#draw-meta,#draw-shortfall){color:#465344;font-size:.92rem;line-height:1.55}
+body[data-cover] main #draw-page .draw-stage #draw-shortfall:empty{display:none}
+body[data-cover] main #draw-page .draw-stage #draw{background:#214937;color:#fffdf1;border-color:#214937;opacity:1}
+body[data-cover=A] main #draw-page .draw-stage #draw{background:#973717;border-color:#973717}
+body[data-cover=C] main #draw-page .draw-stage #draw{background:#153c44;color:#ffdf94;border-color:#153c44}
+body[data-cover] main #draw-page .draw-stage #draw:not(:disabled):hover{background:#183332;color:#fffefa}
+body[data-cover] main #draw-page .draw-stage #draw:disabled{background:#e2dbc6;border-color:#776e5e;color:#4e4c41;cursor:not-allowed}
+body[data-cover] main #draw-page .draw-stage #draw-companion{background:transparent;color:#1f4039;border-color:#45635c}
+body[data-cover] main #shop .supply-promo :is(h2,p){color:#283c33}
+body[data-cover=C] main #shop .supply-promo :is(h2,p){color:#fff7e4}
+@media(max-width:370px) and (max-height:670px){
+ body[data-cover] main #draw-page .draw-stage{padding:10px 12px 14px}
+ body[data-cover] main #draw-page .draw-stage #draw-art{width:100px;height:100px}
+ body[data-cover] main #draw-page .draw-stage #draw-meta{margin:4px 0 8px}
+ body[data-cover] main #draw-page .draw-stage .draw-copy{min-height:0}
+}
+body[data-cover] main #shop .supply-promo .market-link{background:#ffdb8b;color:#142e32}
+body[data-cover] #order #confirm:disabled{opacity:1;background:#e2dbc6;border-color:#776e5e;color:#4e4c41}
+
+/* 这些模块采用独立浅纸张，标题和可点文字必须与纸张同源。 */
+body[data-cover=C] main #traveler .traveler-layout,
+body[data-cover=C] main #companion .companion-card{
+ color:#213a36;--inner:#19454e;--ink:#203e3b;--muted:#485b53;--line:#cbcfc1;
+}
+body[data-cover=C] main #traveler.tailor33 .traveler-controls :is(#traveler-heading,h2,#traveler-gear strong,#fitting-status),
+body[data-cover=C] main #companion .companion-panel #companion-stock{color:#1b393a}
+body[data-cover=C] main #traveler.tailor33 :is(#cancel-look,.backup-open),
+body[data-cover=C] main #companion #companion-kit{color:#1c4144;background:#f9f9f0;border-color:#8caca6}
+body[data-cover=C] main #traveler.tailor33 :is(#cancel-look,.backup-open):is(:hover,[aria-pressed=true]),
+body[data-cover=C] main #companion #companion-kit:hover{background:#e0ece6;color:#163935}
+body[data-cover] main :is(#companion #companion-feed,#forge #forge-action):disabled{opacity:1;color:#46584b;background:#dfe5d9;border-color:#a6b4a9}
+body[data-cover] main #plan .session #save:disabled{opacity:1;background:var(--wash38);color:var(--mid38);border-color:var(--rim38);box-shadow:none}
+
+/* 38a 局部修正。深色结算区不继承浅纸的 summary / small 字色。 */
+body[data-cover] main #plan .session-head #rules38{margin-top:4px;padding-top:4px;border-color:#fff5}
+body[data-cover] main #plan .session-head #rules38 summary{color:#ffe09b;min-height:44px;padding-block:11px}
+body[data-cover] main #plan .session-head #rules38 :is(#extra38,#base-quota){color:#edf3e9}
+
+/* 只作用于已保存旅人右栏。试穿、穿戴和强化共用一个实心主操作。 */
+body[data-cover] main #traveler:not(.tailor33) .traveler-controls{
+ --paper8:#fffefa;--ink8:#193931;--soft8:#496057;--edge8:#d0d7ca;--hi8:#215343;--on8:#fffef7;--tint8:#edf3eb;
+ color:var(--ink8);background:var(--paper8);align-self:stretch;display:flex;flex-direction:column;
+ justify-content:center;min-width:0;padding:clamp(18px,2.6vw,38px);
+}
+body[data-cover=A] main #traveler:not(.tailor33) .traveler-controls{
+ --paper8:#fffaf2;--ink8:#342920;--soft8:#67544b;--edge8:#e2cebd;--hi8:#a23512;--on8:#fff;--tint8:#faeadc;
+}
+body[data-cover=C] main #traveler:not(.tailor33) .traveler-controls{
+ --paper8:#15353d;--ink8:#fff7e4;--soft8:#c4dbdb;--edge8:#496a70;--hi8:#ffda89;--on8:#102b33;--tint8:#23494f;
+}
+body[data-cover=C] main #traveler:not(.tailor33) .traveler-layout{border-color:#507077}
+body[data-cover] main #traveler:not(.tailor33) #traveler-heading{font-size:clamp(26px,2.45vw,32px);line-height:1.2;margin:0;color:var(--ink8)}
+#traveler-profile .traveler-meta{margin:0;color:var(--soft8);gap:6px;line-height:1.45;font-variant-numeric:tabular-nums}
+#traveler-profile #traveler-damage{font:400 .875rem/1.55 var(--text37);margin:0 0 18px;color:var(--soft8);text-wrap:pretty}
+body[data-cover] main #traveler-profile h2{font-size:1.125rem;line-height:1.4;margin:0 0 8px;color:var(--ink8)}
+#traveler-profile .gear-row{border-color:var(--edge8);padding:12px 0;gap:10px}
+#traveler-gear .gear-label{line-height:1.4;gap:2px}
+#traveler-gear .gear-label strong{font-size:1rem;color:var(--ink8)}
+#traveler-gear .gear-label small{font-size:.875rem;color:var(--soft8);line-height:1.45;text-wrap:pretty}
+#traveler-gear [data-ownership=worn] small{color:var(--hi8);font-weight:650}
+#traveler-gear .gear-actions{gap:8px}
+#traveler-gear .gear-actions button,#traveler-profile #forge-entry38{
+ display:inline-flex;align-items:center;justify-content:center;min-width:68px;min-height:44px;padding:8px 13px;margin:0;
+ color:var(--hi8);background:transparent;border:1px solid var(--edge8);border-radius:6px;
+ box-shadow:none;font:600 .9375rem/1.4 var(--text37);white-space:nowrap
+}
+#traveler-profile #forge-entry38{width:100%;margin:6px 0 10px;border-color:var(--hi8);font-size:1rem}
+#traveler-profile #fitting-status{color:var(--hi8);font-size:.875rem;line-height:1.4;margin:0 0 6px}
+#traveler-profile #fitting-status:empty{display:none}
+#traveler-profile .links38{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+body[data-cover] main #traveler:not(.tailor33) :is(.links38 a,.links38 button,#edit-look,.backup-open){
+ display:inline-flex;align-items:center;justify-content:center;min-height:44px;width:auto;padding:0;margin:0;
+ color:var(--hi8);background:none;box-shadow:none;border:0;border-radius:3px;
+ text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;font:550 .9375rem/1.4 var(--text37)
+}
+body[data-cover] main #traveler:not(.tailor33) :is(#edit-look,.backup-open){font-size:.875rem;font-weight:400;color:var(--soft8)}
+#traveler-profile #edit-look{flex:none}
+body[data-cover] main #traveler:not(.tailor33) .traveler-controls .backup-open{align-self:start;margin-top:6px}
+#traveler-profile{border-bottom:1px solid var(--edge8);padding-bottom:6px}
+body[data-cover] main #traveler:not(.tailor33) .traveler-controls :is(button,a):is(:hover,:focus-visible){background:var(--tint8);color:var(--hi8)}
+body[data-cover] main #traveler:not(.tailor33) .traveler-controls :is(button,a):focus-visible{outline:2px solid var(--hi8);outline-offset:2px}
+body[data-cover] main #traveler-profile :is(#traveler-gear,#forge-entry38).lead38,
+body[data-cover] main #traveler-profile #traveler-gear .gear-actions button.lead38,
+body[data-cover] main #traveler:not(.tailor33) .traveler-controls #traveler-profile button.lead38:is(:hover,:focus-visible){
+ color:var(--on8);background:var(--hi8);border-color:var(--hi8);font-weight:700
+}
+@media(max-width:750px){
+ body[data-cover] main #traveler:not(.tailor33) .traveler-controls{padding:18px 18px 6px}
+ #traveler-profile .gear-row{padding:10px 0;gap:8px}
+ #traveler-profile #traveler-damage{margin-bottom:14px}
+}
+@media(max-width:520px){
+ #traveler-gear .gear-row:has([data-fit-order]){display:grid;grid-template-columns:46px minmax(0,1fr)}
+ #traveler-gear .gear-row:has([data-fit-order]) .gear-actions{grid-column:1/-1;flex-direction:row;justify-content:flex-end}
+ #traveler-gear .gear-row:has([data-fit-order]) .gear-actions button{flex:1}
+}
+@media(max-width:360px){
+ body[data-cover] main #traveler:not(.tailor33) .traveler-controls{padding-inline:13px}
+ #traveler-gear .gear-actions button{min-width:56px;padding-inline:9px}
+ body[data-cover] main #traveler:not(.tailor33) :is(.links38 a,.links38 button){font-size:.875rem}
+}
+/* 38a 选商品再确认。保留奖池入口，把强调色留给价格与确认。 */
+body[data-cover] main #shop{--action8:#29543c;--hover8:#e4eddf;--line8:#718579}
+body[data-cover=A] main #shop{--action8:#913411;--hover8:#f6e6d7;--line8:#aa826d}
+body[data-cover=C] main #shop{--action8:#ffda8a;--hover8:#2e555e;--line8:#74949a}
+body[data-cover] main #shop .stock-item{cursor:pointer;transition:border-color .12s}
+body[data-cover] main #shop .stock-item .stock-body{width:100%;gap:3px}
+body[data-cover] main #shop .stock-item .stock-body small{font-size:.8125rem;line-height:1.48}
+body[data-cover] main #shop .stock-item .stock-body strong{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:1rem}
+body[data-cover] main #shop .stock-item .stock-body strong::after{content:"";flex:none;width:7px;height:7px;border:solid var(--action8);border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:3px}
+body[data-cover] main #shop .stock-foot{font-size:.8125rem;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+body[data-cover] main #shop .stock-foot :is(span,b){white-space:nowrap}
+body[data-cover] main #shop .supply-promo .market-link{color:var(--action8);background:none;border:none;padding-inline:0;text-decoration:underline;text-underline-offset:4px;justify-self:start;font-size:.875rem}
+body[data-cover] main #shop .supply-promo .market-link:hover{color:var(--action8);text-decoration-thickness:2px}
+body[data-cover=C] main #shop :is(.stock.sheet,.bag.sheet,.supply-promo){background:#102d35;color:#fff7e4;border-color:#496970;--line:#496970;--muted:#c2dada;--inner:#ffda8a;--green:#ffda8a;--ink:#fff7e4}
+body[data-cover=C] main #shop :is(.bag h2,.stock h2,.stock-body strong,.bag-row span){color:#fff7e4}
+body[data-cover=C] main #shop :is(#stock-count,.stock-body small,.bag p,#shop-status,.stock-foot span){color:#c6dedd}
+body[data-cover=C] main #shop :is(.bag .store-link,.bag #bag-companion,.bag-row b,.stock-foot b){color:var(--action8);background:transparent}
+body[data-cover=C] main #shop .stock-item{color:#fff7e4;border-color:#496970;background:#1c414a}
+body[data-cover=C] main #shop .stock-art{background:#315761}
+body[data-cover=C] main #shop .stock-foot{background:#183943;border-color:#45656e}
+body[data-cover=C] main #shop #shop-filters button{color:#e3f2ec;background:#234751}
+body[data-cover=C] main #shop #shop-filters button[aria-pressed=true]{color:#132e33;background:#ffd889}
+body[data-cover=A] main #shop #shop-filters button[aria-pressed=true]{background:var(--action8);color:white}
+body[data-cover] main #shop #stock-list .stock-item:is(:hover,:focus-visible,:active){border-color:var(--action8);background:var(--hover8)}
+body[data-cover] main #shop :is(button,a):focus-visible{outline:2px solid var(--action8);outline-offset:2px}
+body[data-cover=C] #order{background:#193c44;color:#fff7e4;border:1px solid #739399}
+body[data-cover=C] #order :is(#order-title,#order-cost){color:#fff7e4}
+body[data-cover=C] #order #cancel{background:none;border-color:#85a6a8;color:#f5f8f0}
+body[data-cover=C] #order #confirm:enabled{background:#ffda8a;color:#143339;border-color:#ffda8a}
+body[data-cover=C] #order button:focus-visible{outline:2px solid #ffda8a;outline-offset:3px}
+@media(max-width:750px){
+ body[data-cover] main #shop .supply-promo{grid-template-columns:46px 1fr auto;gap:2px 9px;padding:9px 12px;border-radius:9px}
+ body[data-cover] main #shop .supply-promo img{width:46px;height:46px}
+ body[data-cover] main #shop .supply-promo h2{line-height:1.25;font-size:1rem}
+ body[data-cover] main #shop .supply-promo .market-link{grid-row:1/3;grid-column:3;justify-self:end;margin:0}
+ body[data-cover] main #shop #shop-filters{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));margin:10px 0}
+ body[data-cover] main #shop #shop-filters button{padding-inline:2px}
+}
+@media(max-width:370px){
+ body[data-cover] main #shop .stock.sheet{padding:12px 9px}
+ body[data-cover] main #shop .supply-promo{gap:1px 6px;padding:8px}
+ body[data-cover] main #shop .supply-promo .market-link{font-size:.8125rem}
+ body[data-cover] main #shop .stock-body{padding:8px}
+ body[data-cover] main #shop .stock-foot{padding-inline:7px}
+}
+

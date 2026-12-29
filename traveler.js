@@ -142,8 +142,9 @@ function renderWardrobe(equipped) {
     const trying = fittingItem === id;
     const row = node("div","","gear-row");
     const info = node("div","","gear-label");
-    const status = wearing ? "已穿戴" : "已拥有";
-    info.append(node("strong",item.name),node("small",held ? status+" · Lv."+forgeLevel(id) : item.price+" 积分"));
+    const status = wearing ? "已穿戴" : "已持有";
+    row.dataset.ownership = wearing ? "worn" : held ? "owned" : "unowned";
+    info.append(node("strong",item.name),node("small",held ? status+" · Lv."+forgeLevel(id) : "未持有 · "+item.price+" 积分"));
     const action = node("button",held ? (wearing ? "取下" : "穿上") : (trying ? "结束试穿" : "试穿"));
     action.dataset.gearAction = id;
     action.setAttribute("aria-label",action.textContent+item.name);
@@ -167,7 +168,7 @@ function renderWardrobe(equipped) {
     actions.append(action);
     if (trying && !held) {
       const buy = node("button","兑换");
-      buy.className = "primary";
+      buy.dataset.fitOrder = id;
       buy.setAttribute("aria-label","兑换"+item.name);
       buy.onclick = () => order(item);
       actions.append(buy);
@@ -175,6 +176,17 @@ function renderWardrobe(equipped) {
     row.append(art(id),info,actions);
     return row;
   }));
+  // 仅安排视觉主次，兑换、强化等仍由原界面检查条件并确认。
+  const forge = el("forge-entry38");
+  const step = forgeLevel("traveler") >= travelerLevelCap() ? travelerBreakthroughs[breakthroughTier()] : null;
+  const canGrow = step ? breakthroughBossCleared(step) && owned("rune") >= step.runes :
+    forgeLevel("traveler") < travelerLevelCap() && owned("stone") > 0;
+  forge.textContent = step && canGrow ? "前往突破" : "旅人强化";
+  const tryRow = list.querySelector("[data-fit-order]");
+  const next = tryRow ? (state.balance >= goodsById.get(fittingItem).price ? tryRow : tryRow.previousElementSibling) :
+    list.querySelector('[data-ownership="owned"] button') || (canGrow ? forge : list.querySelector('[data-ownership="unowned"] button'));
+  forge.classList.toggle("lead38",next===forge);
+  if (next) next.classList.add("lead38");
   if (focusKey) list.querySelector('[data-gear-action="'+focusKey+'"]')?.focus({preventScroll:true});
 }
 
@@ -207,7 +219,7 @@ function renderTraveler() {
     el("save-look").textContent = saved ? "保存修改" : "创建旅人";
   } else {
     const days = trainingDays(state.records).size;
-    el("traveler-days").textContent = "旅人 Lv."+forgeLevel("traveler")+" · 累计训练 "+days+" 天";
+    el("traveler-days").textContent = "Lv."+forgeLevel("traveler")+" · 累计训练 "+days+" 天";
     const power=adventurePower();
     el("traveler-damage").textContent = "每日伤害保底 "+adventureMinimumDamage+" · "+adventurePowerSummary(power);
     renderWardrobe(equipped);
@@ -232,6 +244,7 @@ el("traveler-name").oninput = e => {
   e.target.setCustomValidity("");
   travelerDraft.name = e.target.value;
 };
+el("forge-entry38").addEventListener("click",()=>{ forgeTarget="traveler"; },true);
 el("edit-look").onclick = () => {
   fittingItem = null;
   travelerDraft = {name:state.traveler.name,style:state.traveler.style,lookV1:state.traveler.lookV1,stamp:travelerStamp(state.traveler),creating:false};
