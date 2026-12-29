@@ -20,7 +20,7 @@ const drawCost=15;
 let category="全部", pendingOrder=null, revealed=null;
 function art(id) {
   const img=node("img");
-  img.src="assets/market/"+id+".webp";
+  img.src=gearIcon(id);
   img.alt="";
   img.decoding="async";
   return img;
@@ -48,6 +48,8 @@ function renderShop() {
   el("stock-list").replaceChildren(...shelf.map(item=>{
     const b=node("button","","stock-item");
     b.dataset.item=item.id;
+    b.setAttribute("aria-haspopup","dialog");
+    b.setAttribute("aria-controls","order");
     b.setAttribute("aria-label","查看"+item.name+"，"+item.price+"积分，"+item.usage);
     const photo=node("div","","stock-art");photo.append(art(item.id));
     const body=node("div","","stock-body");
@@ -64,17 +66,17 @@ function renderShop() {
     row.append(art(item.id),node("span",item.name),node("b","× "+owned(item.id)));
     return row;
   }));
-  if(!held.length)el("bag-list").append(node("p","背包是空的。完成训练领取积分后，就能兑换第一件物品。"));
+  if(!held.length)el("bag-list").append(node("p","背包还是空的。兑换或抽取的物品会放在这里。"));
   el("bag-companion").hidden=!owned("seed") && !state.companion;
 }
 function renderDraw() {
   el("draw-balance").textContent=state.balance+" 分";
   el("draw").disabled=state.balance<drawCost;
   el("draw-shortfall").textContent=state.balance<drawCost?"还差 "+(drawCost-state.balance)+" 积分":"";
-  el("draw-art").src="assets/market/"+(revealed?.id??"chest")+".webp";
+  el("draw-art").src=gearIcon(revealed?.id??"chest");
   el("draw-title").textContent=revealed?"抽得"+goodsById.get(revealed.id).name+" × "+revealed.qty:"日光补给箱";
   el("draw-companion").hidden=revealed?.id!=="seed";
-  el("draw-meta").textContent=revealed?"已存入背包，目前持有 "+owned(revealed.id)+" 件。"+goodsById.get(revealed.id).usage+"。":"每次抽取一份材料，抽中后直接存入背包。";
+  el("draw-meta").textContent=revealed?"已入包 · 持有 "+owned(revealed.id)+" 件。"+goodsById.get(revealed.id).usage+"。":"随机一份材料，自动入包。";
   el("prize-list").replaceChildren(...pool.map(prize=>{
     const row=node("div","","prize-row");
     const item=goodsById.get(prize.id), details=node("div","","prize-details");
@@ -95,10 +97,10 @@ function order(item) {
   pendingOrder=isDraw?"draw":item.id;
   const price=isDraw?drawCost:item.price;
   const alreadyOwned=item&&uniqueItem(item)&&owned(item.id)>0;
-  el("order-art").src="assets/market/"+(isDraw?"chest":item.id)+".webp";
+  el("order-art").src=gearIcon(isDraw?"chest":item.id);
   el("order-title").textContent=isDraw?"打开日光补给箱":item.name;
-  const description=isDraw?"随机获得本页奖池中的一份材料。":"用途："+item.usage+"。";
-  el("order-cost").textContent=description+" 本次消耗 "+price+" 积分，当前余额 "+state.balance+" 积分。";
+  const description=isDraw?"随机获得一份奖池材料。":"用途："+item.usage+"。";
+  el("order-cost").textContent=description+" 消耗 "+price+" 积分，当前余额 "+state.balance+" 积分。";
   el("confirm").textContent=alreadyOwned?"已收藏":state.balance<price?"还差 "+(price-state.balance)+" 积分":isDraw?"确认抽取":"确认兑换";
   el("confirm").disabled=alreadyOwned||state.balance<price;
   el("order").showModal();
@@ -138,4 +140,7 @@ el("confirm").onclick=()=>{
     return isDraw?"抽得"+goodsById.get(reward.id).name+" × "+reward.qty:item.name+"已兑换";
   });
 };
-render();
+renderStoredView();
+
+function gearIcon(id){return "assets/pixels/"+id+".png"}
+if(typeof window!=="undefined"&&window.dfBoot)window.dfBoot.part("market.js");

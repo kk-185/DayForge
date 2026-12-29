@@ -1,0 +1,33 @@
+/* 炼途全站变量，取自第 0 轮样式板。仅引入主站用到的变量与字形。 */
+@font-face {
+  font-family:"Liantu Home";
+  src:url("assets/brand/home.woff2") format("woff2");
+  font-weight:900;
+  font-display:swap;
+}
+:root {
+  --paper:#f7f6ef; --sheet:#fffefa; --forest:#26352b; --gold:#e9bf53; --ink:#282920;
+  --green:#476045; --amber:#755218; --muted:#606456; --line:#d9dacf;
+  --hover:#395441; --pressed:#18281e; --soft-hover:#e9ecdf; --soft-pressed:#d6dfce;
+  --on-forest:#fff; --rule:#cfd3c4; --rule-dashed:#a1ab98; --link-rule:#91a188;
+  --section-rule:2px solid var(--forest);
+  --cover-paper:#f7edda; --cover-wash:#faf0de; --cover-fade:#faf0dee8;
+  --cover-base:#faf1de; --cover-mist:#faf1decc; --cover-ink:#684617;
+  --sun-line:#a87327; --today-ring:#99631e; --portrait-ring:#b39b63;
+  --space-2xs:4px; --space-xs:8px; --space-sm:12px; --space-md:16px; --space-lg:24px;
+  --radius-md:12px; --columns:6; --gutter:12px; --edge:16px; --limit:1200px; --card-pad:16px;
+  --font-system:system-ui,"PingFang SC","Microsoft YaHei UI",sans-serif;
+  --font-title:"Liantu Home",var(--font-system);
+  --title-weight:900; --body-weight:400; --strong:600; --num-weight:700;
+  --section:20px; --card:18px; --body:16px; --caption:14px;
+  --lh-page:1.2; --lh-section:1.3; --lh-card:1.35; --lh-body:1.7;
+  --tracking-title:-.015em; --touch:44px; --btn-h:48px; --btn-gap:8px;
+  --focus:2px solid var(--amber); --focus-gap:2px;
+}
+@media(width < 328px){:root{--edge:clamp(12px,(100vw - 296px)/2,16px)}}
+@media(width >= 751px){:root{
+  --columns:8; --gutter:16px; --edge:24px; --card-pad:24px; --section:22px;
+}}
+@media(width >= 1100px){:root{
+  --columns:12; --gutter:24px; --edge:32px; --section:24px;
+}}

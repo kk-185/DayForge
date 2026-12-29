@@ -70,7 +70,7 @@ function adventureMoves(records) {
       if (seen.has(identity)) continue;
       seen.add(identity);
       moves.push(item);
-      if (recordIds.at(-1)!==record.id) recordIds.push(record.id);
+      if (recordIds.slice(-1)[0]!==record.id) recordIds.push(record.id);
       if (moves.length===adventureTurnLimit) return {moves,recordIds};
     }
   }
@@ -255,7 +255,7 @@ function renderBattleReport(entry, play=false) {
     return row;
   });
   const list=el("battle-turns");
-  list.classList.toggle("play-rounds",play);
+  list.classList.toggle("play-rounds",play && siteMotion.enabled);
   list.replaceChildren(...rows);
   el("replay-battle").onclick=()=>renderBattleReport(entry,true);
 }
@@ -269,7 +269,8 @@ function renderAdventure() {
   const lastBattle=Object.entries(adventure?.attacks ?? {}).sort(([a],[b])=>b.localeCompare(a))
     .find(([,battle])=>battle.encounterId===encounter.id && battle.turns?.length);
 
-  el("encounter-image").src="assets/adventure/"+encounter.id+".webp";
+  el("encounter-image").classList.toggle("cleared",!!run && run.hp===0);
+  el("encounter-image").src="assets/adventure/"+(encounter.id==="gate"?"gate-pixel":encounter.id)+".webp";
   el("encounter-name").textContent=encounter.name;
   el("encounter-intro").textContent=encounter.intro;
   el("encounter-weakness").textContent="弱点 · "+encounter.weakness.join(" / ");
@@ -311,7 +312,7 @@ function renderAdventure() {
   if(!state.traveler){
     feedback.textContent="接取副本免费。";
     action.textContent="创建旅人";
-    action.onclick=()=>{returnToAdventure=true;openView("traveler");el("traveler-name").focus();};
+    action.onclick=()=>{openView("traveler");};
   }else if(!run){
     feedback.textContent=todayTraining && !todayAttack ? "接取后，可以用今天已保存的训练出战。" : "接取后，完成并保存当天的训练即可出战。";
     action.textContent="接取副本";
@@ -341,7 +342,7 @@ function renderAdventure() {
   }else{
     feedback.textContent="完成并保存当天的训练后可出战。";
     action.textContent=state.plans[today]?.length ? "继续本次训练" : "去选训练动作";
-    action.onclick=()=>startToday(false);
+    if(!state.plans[today]?.length)action.textContent="回到今日训练";action.onclick=()=>state.plans[today]?.length?startToday(false):window.dayBridge.goBook('home');
     log.hidden=false;
   }
   if (dew.hidden) dewChoice.checked=false;
@@ -357,7 +358,7 @@ function adventurePowerSummary(power) {
 function renderAdventureReceipt(record) {
   const adventure=state.adventure, attack=adventure?.attacks[record.date];
   const used=attack?.recordId===record.id || attack?.recordIds?.includes(record.id);
-  const allCleared=adventure?.runs[encounters.at(-1).id]?.claimed;
+  const allCleared=adventure?.runs[encounters.slice(-1)[0].id]?.claimed;
   const canStart=!attack && !allCleared && record.rewardEligible!==false && record.date===currentDay() && hasCompletedAction(record);
   el("result-adventure").hidden=!used && !canStart;
   if(used){
@@ -370,3 +371,4 @@ function renderAdventureReceipt(record) {
 }
 
 el("encounter-log").onclick=()=>startToday(true);
+if(typeof window!=="undefined"&&window.dfBoot)window.dfBoot.part("adventure.js");

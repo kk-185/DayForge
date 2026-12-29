@@ -82,3 +82,4 @@ const previousExercises = [
   {"id": "rearFly", "name": "坐姿俯身飞鸟", "env": ["室内"], "parts": ["肩部"], "bonus": 15, "aliases": []},
   {"id": "pullDown", "name": "高位下拉", "env": ["室内"], "parts": ["背部"], "bonus": 15, "aliases": ["对握高位下拉", "高位下拉（宽握）"]}
 ];
+if(typeof window!=="undefined"&&window.dfBoot)window.dfBoot.part("exercises.js");

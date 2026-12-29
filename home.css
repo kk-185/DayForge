@@ -1,0 +1,169 @@
+main>section#home {
+  margin:0 auto;
+  font:var(--body-weight) var(--body)/var(--lh-body) var(--font-system);
+  font-synthesis:none;font-variant-numeric:tabular-nums;line-break:strict;
+}
+#home button {min-height:var(--touch);min-width:var(--touch);line-height:1.4}
+#home button:focus-visible {outline:var(--focus);outline-offset:var(--focus-gap)}
+#home :is(h1,h2) {font-family:var(--font-title);font-weight:var(--title-weight);letter-spacing:var(--tracking-title);color:var(--forest)}
+#home h2 {font-size:var(--section);line-height:var(--lh-section)}
+#home h3 {margin:0;font-size:var(--body);color:var(--forest)}
+#home small {font-size:var(--caption)}
+#home :is(.text-link,#home-avatar) {font-size:var(--caption);font-weight:var(--strong);white-space:nowrap}
+#home :is(.text-link,#home-avatar,.record-link):hover {background:var(--soft-hover)}
+#home :is(.text-link,#home-avatar,.record-link):active {background:var(--soft-pressed)}
+
+/* 山景的左侧是插画原有的纸面。手机将操作区移到画幅下缘。 */
+.home-cover {
+  border-radius:var(--radius-md);background:var(--cover-paper) url("assets/home/morning.webp") center 48% / cover no-repeat;
+  padding:clamp(28px,3.5vw,48px);min-height:clamp(256px,24vw,344px);
+  display:grid;align-items:center;color:var(--forest);
+}
+.home-intro {max-width:44%;min-width:0}
+#home-date {display:flex;align-items:center;gap:9px;font-size:var(--caption);font-weight:var(--strong);color:var(--cover-ink)}
+#home-date::before {content:"";width:13px;height:13px;background:var(--gold);border:1px solid var(--sun-line);border-radius:50%}
+#home-heading {margin:8px 0 4px;font-size:clamp(40px,4.7vw,64px);line-height:var(--lh-page)}
+#home-plan-summary {overflow-wrap:anywhere;text-wrap:pretty}
+#home-plan-summary span::before {content:" · "}
+.home-actions {display:flex;flex-wrap:wrap;gap:var(--btn-gap);margin-top:20px}
+#home .home-actions button {
+  min-height:var(--btn-h);padding:8px 18px;white-space:nowrap;font-weight:var(--strong);
+  color:var(--forest);background:var(--sheet);border:1px solid var(--green);
+}
+#home .home-actions button:hover {background:var(--soft-hover)}
+#home .home-actions button:active {background:var(--soft-pressed)}
+#home .home-actions .primary {color:var(--on-forest);background:var(--forest);border-color:var(--forest)}
+#home .home-actions .primary:hover {background:var(--hover)}
+#home .home-actions .primary:active {background:var(--pressed)}
+@media(width < 1100px) {
+  #home-plan-summary span {display:block}
+  #home-plan-summary span::before {content:none}
+  #home .home-actions #home-pending {flex-basis:100%}
+  #home .home-actions:has(#home-pending:not([hidden])) {max-width:330px}
+  #home .home-actions:has(#home-pending:not([hidden])) button {flex-grow:1;padding-inline:8px}
+}
+
+/* 两栏在同一条标题基线上展开，周历的七列独立于外层栅格。 */
+#home .home-grid {--journal-gap:var(--gutter);--journal-cols:var(--columns);align-items:stretch;margin-top:var(--card-pad);row-gap:24px}
+.home-rule {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:56px;padding-bottom:var(--space-xs);border-bottom:var(--section-rule);
+}
+.home-week,.home-side {display:flex;flex-direction:column;min-width:0}
+.home-week {container:week / inline-size}
+#home-week-strip {
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;
+  padding:16px 0;border-bottom:1px solid var(--rule);
+}
+.week-day {display:grid;justify-items:center;align-content:start;gap:6px;line-height:1}
+.week-day small,.week-day b {display:grid;place-items:center}
+.week-day small {height:20px}
+.week-day b {
+  width:clamp(32px,10cqw,40px);aspect-ratio:1;border-radius:50%;
+  font-size:var(--card);letter-spacing:0;font-family:var(--font-system);font-variant-numeric:tabular-nums;
+}
+.week-day.trained b {background:var(--green);color:var(--on-forest)}
+.week-day.today b {outline:2px solid var(--today-ring);outline-offset:1px}
+/* 当天的笔记独占一行。无记录时整段由 hidden 收起。 */
+#home-today-training {margin-top:var(--card-pad)}
+#home-today-training .home-rule {min-height:0;padding-bottom:var(--space-sm)}
+#home-role-hint {color:var(--muted);font-size:var(--caption);margin:var(--space-sm) 0 0}
+#home-sessions,#home-week-parts {padding:0;margin:0;list-style:none}
+#home-sessions {display:grid;gap:var(--space-xs);margin-top:var(--space-xs)}
+#home-sessions li {min-width:0}
+@media(width >= 751px) {
+  #home-sessions {grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(2 * var(--gutter))}
+  #home-sessions li:only-child {grid-column:1/-1}
+  #home-sessions li+li {position:relative}
+  #home-sessions li+li::before {
+    content:"";position:absolute;inset-block:0;left:calc(-1 * var(--gutter));
+    border-left:1px solid var(--rule);
+  }
+  #home-sessions .home-note {min-width:46%}
+  #home-sessions .record-link {height:100%}
+}
+#home-sessions .record-link {
+  width:100%;min-height:var(--touch);display:flex;gap:4px 16px;align-items:center;
+  justify-content:space-between;flex-wrap:wrap;overflow-wrap:anywhere;
+  padding:6px 4px;font-size:var(--body);font-weight:var(--strong);line-height:1.5;
+}
+#home-sessions .record-link>span:first-child {text-decoration:underline;text-decoration-color:var(--link-rule);text-underline-offset:4px}
+#home-sessions small {margin-inline-start:8px;font-weight:var(--body-weight)}
+.home-note {font-size:var(--caption);color:var(--ink);white-space:pre-line;font-weight:var(--body-weight)}
+.home-week-summary {flex:1;display:grid;align-content:center;gap:16px;padding-block:20px}
+#home-week-empty {text-align:center;color:var(--muted);padding-block:20px}
+.week-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px;margin:0}
+.week-metrics.with-cardio {grid-template-columns:repeat(2,minmax(0,1fr))}
+.week-metrics dt,#home-next-reason {font-size:var(--caption);color:var(--muted)}
+.week-metrics dd {font-size:clamp(18px,4cqw,26px);color:var(--forest);font-weight:var(--num-weight);margin:2px 0 0;line-height:var(--lh-card);overflow-wrap:anywhere}
+#home-week-bodyweight {font-size:var(--caption);color:var(--muted);font-weight:var(--body-weight)}
+.week-body,#home-week-parts,#home-week-parts li,.home-next-training {display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}
+#home-week-parts li {gap:6px;font-size:var(--caption)}
+#home-week-parts img {object-fit:contain}
+.home-next-training {justify-content:space-between;border-top:1px dashed var(--rule-dashed);padding-top:12px}
+@container week (width >= 550px) {
+  .week-metrics.with-cardio.mixed {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@container week (width < 425px) {
+  .week-metrics:not(.with-cardio) {grid-template-columns:1fr 1fr}
+  .week-metrics:not(.with-cardio) #home-strength-volume {grid-column:1/-1}
+}
+
+/* 四个入口都用完整一行作按钮，文字与图标共用同一个焦点。 */
+#home-avatar {
+  display:flex;align-items:center;gap:8px;padding:4px 2px 4px 6px;
+  max-width:58%;color:var(--green);background:transparent;border:none;
+}
+#home-player {text-overflow:ellipsis;overflow:hidden}
+#home-portrait {border:1px solid var(--portrait-ring);border-radius:50%;flex:none;background:var(--sheet)}
+.home-entries {display:grid;grid-template-rows:repeat(4,1fr);flex:1}
+#home .home-entry {
+  width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) 20px;
+  align-items:center;gap:14px;text-align:left;min-height:82px;
+  padding:12px 6px;border:none;border-bottom:1px solid var(--rule);
+  border-radius:0;color:var(--forest);background-color:transparent;
+}
+#home .home-entry:hover {background:var(--soft-hover)}
+#home .home-entry:active {background:var(--soft-pressed)}
+.home-entry img {object-fit:contain;width:54px;height:54px}
+.home-entry strong {font-size:var(--card);line-height:var(--lh-card);letter-spacing:var(--tracking-title)}
+.home-entry small {display:block;margin-top:3px;overflow-wrap:anywhere}
+.home-entry::after {content:"";width:20px;height:20px;mask:var(--nav-chevron) center/contain no-repeat;background:var(--green)}
+@media(width >= 751px) {
+  .home-week {padding-right:var(--card-pad);border-right:1px solid var(--rule)}
+}
+@media(751px <= width < 960px) {
+  #home .home-entry {gap:8px;padding-inline:0}
+  .home-entry img {width:44px;height:44px}
+  #home .home-actions button {padding-inline:12px}
+}
+@media(width < 751px) {
+  .home-cover {
+    padding:20px;background-position:68% center;
+    background-image:linear-gradient(90deg,var(--cover-wash) 0%,var(--cover-fade) 30%,transparent 69%),url("assets/home/morning.webp");
+  }
+  .home-intro {max-width:60%}
+  #home-heading {font-size:36px}
+  #home .home-actions button {padding-inline:12px}
+}
+@media(width < 560px) {
+  .home-cover {
+    background-color:var(--cover-base);
+    background-image:linear-gradient(to bottom,transparent 88px,var(--cover-base) 187px),
+      radial-gradient(ellipse 250px 84px at 84px 158px,var(--cover-base) 20%,var(--cover-mist) 58%,transparent),url("assets/home/morning.webp");
+    background-position:left top,left top,88% top;background-size:100% 208px,100% 208px,max(100%,510px) auto;
+    background-repeat:no-repeat;padding:125px 16px 16px;
+  }
+  .home-intro {max-width:none}
+  #home-heading {font-size:30px;margin-block:4px}
+  .home-actions {margin-top:14px}
+  #home .home-actions button {flex:auto;font-size:15px;padding-inline:9px}
+  #home-plan-summary {font-size:15px}
+}
+@media(width < 360px) {
+  #home .home-actions button {font-size:var(--caption);padding-inline:6px}
+}
+@media(forced-colors:active) {
+  .home-entry::after {background:ButtonText}
+  .week-day.trained b {border:2px solid CanvasText}
+}
